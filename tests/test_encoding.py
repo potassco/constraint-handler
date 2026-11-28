@@ -580,6 +580,7 @@ compile_xfail: set[str] = {
     "execution/python_syntax_error",
     "execution/warning_spurious",
     "execution/warning_spurious2",
+    "expression/python_extract/tuple_containing_bad",
     "multimap/find2",
     "set/inter/variadic",  # Only binary intersection is implemented.
     "type/bool/with_none_binary",

@@ -2,6 +2,7 @@
 
 ## Ongoing
 
+- - Change pythonExtract and python operators to be consistently non-recoverable
 - add an optional argument to `add_to_control` to dump readable programs after
   grounding
 - introduce `join` and `meet` variable declarations
