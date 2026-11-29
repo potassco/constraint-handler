@@ -171,6 +171,15 @@ def _pytocl_cache_value(value):
     return value
 
 
+def _pytocl_cache_key(value):
+    value_type = type(value)
+    if isinstance(value, (list, tuple)):
+        return value_type, tuple(_pytocl_cache_key(element) for element in value)
+    if isinstance(value, (set, frozenset)):
+        return value_type, frozenset(_pytocl_cache_key(element) for element in value)
+    return value_type, value
+
+
 def pytocl(v, target_type=None):
     """Encode a Python value as a Clingo symbol.
 
@@ -181,8 +190,9 @@ def pytocl(v, target_type=None):
     >>> print(symbol)
     (1,("two",(3,())))
     """
+    cache_key = _pytocl_cache_key(v)
     try:
-        return _pytocl(v, target_type)
+        return _pytocl(v, target_type, cache_key)
     except TypeError:
         try:
             hash((v, target_type))
@@ -191,13 +201,13 @@ def pytocl(v, target_type=None):
         else:
             raise
     try:
-        return _pytocl(v, target_type)
+        return _pytocl(v, target_type, cache_key)
     except TypeError:
-        return _pytocl.__wrapped__(v, target_type)
+        return _pytocl.__wrapped__(v, target_type, None)
 
 
 @lru_cache(maxsize=None, typed=True)
-def _pytocl(v, target_type=None):
+def _pytocl(v, target_type, _cache_key):
     if target_type is None:
         target_type = type(v)
 
