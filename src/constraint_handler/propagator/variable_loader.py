@@ -326,7 +326,7 @@ def get_bool_evaluate(
     """
 
     bool_evaluate_atoms = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_bool_evaluate)
-    bool_evaluated_atoms = myClorm.findInPropagateInit(ctl, internal._bool_evaluated)
+    bool_evaluated_atoms = myClorm.findInPropagateInit(ctl, internal._propagator_bool_evaluated)
 
     true_val = expression.Val(type_.BaseType.bool, True)  # ty:ignore[unresolved-attribute]
     false_val = expression.Val(type_.BaseType.bool, False)  # ty:ignore[unresolved-attribute]

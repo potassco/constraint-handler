@@ -37,6 +37,11 @@ class _bool_evaluated(NamedTuple):
     value: expression.ReducedExpr
 
 
+class _propagator_bool_evaluated(NamedTuple):
+    expr: expression.Expr
+    value: expression.ReducedExpr
+
+
 class _shared_value(NamedTuple):
     expr: expression.Expr
     val: expression.ReducedExpr
