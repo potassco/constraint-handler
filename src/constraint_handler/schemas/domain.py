@@ -1,37 +1,45 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 
-class Definition(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Definition:
     pass
 
 
-class FromFacts(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class FromFacts:
     pass
 
 
-class Join(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Join:
     pass
 
 
-class Meet(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Meet:
     pass
 
 
-class BoolDomain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class BoolDomain:
     pass
 
 
-class Open(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Open:
     pass
 
 
-class Set(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set:
     pass
 
 
-class Multimap(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Multimap:
     pass
 
 

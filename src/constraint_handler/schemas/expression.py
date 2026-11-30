@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import types
 import typing
+from dataclasses import dataclass
 
 import clingo
 
@@ -13,15 +14,18 @@ import constraint_handler.utils.common as common
 Bad = common.Bad
 
 
-class CustomOperator(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class CustomOperator:
     name: clingo.Symbol
 
 
-class Python(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Python:
     fn: str
 
 
-class PythonExtract(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class PythonExtract:
     stmt: str
     expr: str
 
@@ -42,7 +46,8 @@ Operator = (
 constant = bool | float | int | str | types.NoneType | clingo.Symbol
 
 
-class Val(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Val:
     type_: type_m.BaseType | clingo.Symbol
     value: constant
 
@@ -50,7 +55,8 @@ class Val(typing.NamedTuple):
         return f"Val({str(self.type_)},{str(self.value)})"
 
 
-class Ref(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ref:
     type_: type_m.BaseType | clingo.Symbol
     value: constant
 
@@ -58,7 +64,8 @@ class Ref(typing.NamedTuple):
         return f"Ref({str(self.type_)},{str(self.value)})"
 
 
-class Operation(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Operation:
     op: Operator | Variable | Lambda
     args: myClorm.ImmutableList["Expr"]
 
@@ -67,14 +74,16 @@ class Operation(typing.NamedTuple):
         return f"{self.op}({comma.join(str(arg) for arg in self.args)})"
 
 
-class Variable(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable:
     arg: constant
 
     def __repr__(self):
         return f"{self.arg}"
 
 
-class Lambda(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Lambda:
     vars: myClorm.ImmutableList[clingo.Symbol]
     expr: "Expr"
 

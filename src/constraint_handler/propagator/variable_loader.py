@@ -89,15 +89,19 @@ def get_engine_variables(
     set_value_atoms = myClorm.findInPropagateInit(ctl, internal._set_contains)
     multimap_value_atoms = myClorm.findInPropagateInit(ctl, prop_atom.Multimap_value)
 
-    for (name, val), _literal in value_atoms.items():
-        if not isinstance(name, expression.Variable):
+    for atom, _literal in value_atoms.items():
+        if not isinstance(atom.expr, expression.Variable):
             # ignore other stuff
             continue
 
         # if it is a variable, get the symbol for it
-        _name = myClorm.pytocl(name).arguments[0]
+        _name = myClorm.pytocl(atom.expr).arguments[0]
         if _name not in manager:
-            if isinstance(val, internal.Ref) and isinstance(val.expr, expression.Variable) and val.expr == name:
+            if (
+                isinstance(atom.val, internal.Ref)
+                and isinstance(atom.val.expr, expression.Variable)
+                and atom.val.expr == atom.expr
+            ):
                 # If the set references itself, it should get its values later from _set_contains,
                 # Here, we make the set variable
                 # TODO: make a difference for sets and multimaps,
@@ -112,7 +116,7 @@ def get_engine_variables(
             manager.add_variable(_name, Variable(OTHER_ENGINE_VAR_NAME, _name))
 
         variable: Variable = cast(Variable, manager.get_variable(_name, Variable.__name__))
-        expr: expression.Expr = val.expr if isinstance(val, internal.Ref) else val
+        expr: expression.Expr = atom.val.expr if isinstance(atom.val, internal.Ref) else atom.val
 
         value = manager.get_variable_value(expr, _literal)
         variable.add_value(value, _literal)
@@ -122,24 +126,24 @@ def get_engine_variables(
         add_watch(-_literal)
         manager.add_literal_var(_literal, manager.get_variable(_name, Variable.__name__))
 
-    for (name, val_set), _literal in set_value_atoms.items():
-        if not isinstance(name, expression.Variable):
+    for atom, _literal in set_value_atoms.items():
+        if not isinstance(atom.expr, expression.Variable):
             continue
-        _name = myClorm.pytocl(name).arguments[0]
+        _name = myClorm.pytocl(atom.expr).arguments[0]
 
         if _name not in manager:
             errors.append(
                 warning.Warning(
                     warning.Variable(warning.VariableWarning.undeclared),  # ty:ignore[unresolved-attribute]
                     (_name,),
-                    f"Warning: Got set value of another engine for variable that does not exist! Ignoring value {_name}, {val_set}.",
+                    f"Warning: Got set value of another engine for variable that does not exist! Ignoring value {_name}, {atom.val}.",
                 )
             )
             continue
 
         set_variable = cast(SetVariable, manager.get_variable(_name, SetVariable.__name__))
 
-        expr: expression.Expr = val_set.expr if isinstance(val_set, internal.Ref) else val_set
+        expr: expression.Expr = atom.val.expr if isinstance(atom.val, internal.Ref) else atom.val
 
         value = manager.get_variable_value(expr, _literal)
         set_variable.add_value(value, None)
@@ -147,7 +151,8 @@ def get_engine_variables(
         add_watch(_literal)
         add_watch(-_literal)
 
-    for (name, key, val), _literal in multimap_value_atoms.items():
+    for atom, _literal in multimap_value_atoms.items():
+        name = atom.name
         if name not in manager:
             multimap_variable = DictVariable(OTHER_ENGINE_VAR_NAME, name, _literal)
             manager.add_variable(name, multimap_variable)
@@ -158,8 +163,8 @@ def get_engine_variables(
                 manager.add_variable(name, multimap_variable)
             multimap_variable = cast(DictVariable, manager.get_variable(name, DictVariable.__name__))
 
-        key_value = manager.get_variable_value(key, 1)
-        value = manager.get_variable_value(val, _literal)
+        key_value = manager.get_variable_value(atom.key, 1)
+        value = manager.get_variable_value(atom.cst, _literal)
         multimap_variable.add_value(key_value, value)
         manager.add_expr_owner(key_value, multimap_variable)
         manager.add_expr_owner(value, multimap_variable)
@@ -173,8 +178,8 @@ def get_variable_interface(ctl: clingo.PropagateInit, manager: VariableManager) 
 
     user_var_names = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_variable_interface)
 
-    for (id, _), _ in user_var_names.items():
-        manager.add_user_variable_name(id)
+    for atom in user_var_names:
+        manager.add_user_variable_name(atom.variable)
 
 
 def get_variables(
@@ -200,9 +205,12 @@ def get_variables(
     var_domains = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_variable_domain)
 
     from_facts_literals: dict[Symbol, int] = {}
-    for (symbol_var, domain, name), _literal in var_declares.items():
+    for declaration, _literal in var_declares.items():
+        symbol_var = declaration.name
         if not manager.has_var_type(symbol_var, Variable.__name__):
-            manager.add_variable(symbol_var, Variable(name, symbol_var, symbol_var in manager.user_variable_names))
+            manager.add_variable(
+                symbol_var, Variable(declaration.label, symbol_var, symbol_var in manager.user_variable_names)
+            )
         else:
             print(
                 f"Warning!!: Variable {symbol_var} was defined via declare at least 2 times! This may cause unexpected behavior."
@@ -215,25 +223,25 @@ def get_variables(
 
         manager.add_literal_var(_literal, variable)
 
-        if isinstance(domain, prop_atom.FromFacts):
-            # values will be added from facts, nothing to do here
+        if isinstance(declaration.domain, prop_atom.FromFacts):
             from_facts_literals[symbol_var] = _literal
         else:
             errors.append(
                 warning.Warning(
                     warning.Propagator(),
                     (symbol_var,),
-                    f"Unknown domain type '{domain}' for variable '{symbol_var}'",
+                    f"Unknown domain type '{declaration.domain}' for variable '{symbol_var}'",
                 )
             )
 
-    for (symbol_var, expr, name), _literal in var_defines.items():
+    for definition, _literal in var_defines.items():
+        symbol_var = definition.name
         if not manager.has_var_type(symbol_var, Variable.__name__):
-            define_variable = Variable(name, symbol_var, symbol_var in manager.user_variable_names)
+            define_variable = Variable(definition.label, symbol_var, symbol_var in manager.user_variable_names)
             manager.add_variable(symbol_var, define_variable)
 
         define_variable: Variable = cast(Variable, manager.get_variable(symbol_var, Variable.__name__))
-        value = manager.get_variable_value(expr, _literal)
+        value = manager.get_variable_value(definition.value, _literal)
         define_variable.add_value(value, _literal)
         manager.add_expr_owner(value, define_variable)
         add_watch(_literal)
@@ -243,14 +251,14 @@ def get_variables(
         # self.literal2var.setdefault(_literal, []).append(define_variable)
         # here we dont add a nogood since its the same literal
 
-    for (symbol_var, domain_expr, name), _literal in var_domains.items():
+    for domain, _literal in var_domains.items():
         # These values are assigned the "from_facts" domain literal for the given variable
-        if not manager.has_var_type(symbol_var, Variable.__name__):
+        if not manager.has_var_type(domain.name, Variable.__name__):
             continue
-        domain_variable: Variable = cast(Variable, manager.get_variable(symbol_var, Variable.__name__))
+        domain_variable: Variable = cast(Variable, manager.get_variable(domain.name, Variable.__name__))
 
-        domain_literal = from_facts_literals[symbol_var]
-        value = manager.get_variable_value(domain_expr, _literal)
+        domain_literal = from_facts_literals[domain.name]
+        value = manager.get_variable_value(domain.value, _literal)
         domain_variable.add_value(value, _literal)
         manager.add_expr_owner(value, domain_variable)
         add_watch(_literal)
@@ -280,8 +288,8 @@ def get_shared_values(ctl: clingo.PropagateInit, shared_values: list[SharedValue
     """
 
     shared_value_atoms = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_share_value)
-    for (expr, name), literal in shared_value_atoms.items():
-        shared_value_var: SharedValue = SharedValue(expr, literal)
+    for atom, literal in shared_value_atoms.items():
+        shared_value_var: SharedValue = SharedValue(atom.expr, literal)
 
         shared_values.append(shared_value_var)
 
@@ -304,8 +312,8 @@ def get_evaluate(
     """
 
     evaluate_atoms = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_evaluate)
-    for (ref, expr, _), literal in evaluate_atoms.items():
-        var = EvaluateVariable(ref, expr, literal)
+    for atom, literal in evaluate_atoms.items():
+        var = EvaluateVariable(atom.ref, atom.expr, literal)
         evaluate_variables.append(var)
 
 
@@ -331,17 +339,17 @@ def get_bool_evaluate(
     true_val = expression.Val(type_.BaseType.bool, True)  # ty:ignore[unresolved-attribute]
     false_val = expression.Val(type_.BaseType.bool, False)  # ty:ignore[unresolved-attribute]
 
-    for (expr, label), literal in bool_evaluate_atoms.items():
+    for atom, literal in bool_evaluate_atoms.items():
         b_vals = {}
-        for (bexpr, value), b_literal in bool_evaluated_atoms.items():
-            if bexpr == expr:
-                b_vals[value] = b_literal
+        for evaluated, b_literal in bool_evaluated_atoms.items():
+            if evaluated.expr == atom.expr:
+                b_vals[evaluated.value] = b_literal
                 # self.add_watch(b_literal)
                 # self.add_watch(-b_literal)
 
-        value = manager.get_variable_value(expr, literal)
+        value = manager.get_variable_value(atom.expr, literal)
         bool_var = BoolEvaluateVariable(
-            label,
+            atom.label,
             value,
             b_vals[true_val],
             b_vals[false_val],
@@ -370,22 +378,27 @@ def get_set_declarations(ctl: clingo.PropagateInit, manager: VariableManager, ad
     """
 
     declares = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_set_declare)
-    for (symbol_var, name), literal in declares.items():
-        variable = SetVariable(name, symbol_var, literal, is_user_variable=symbol_var in manager.user_variable_names)
-        manager.add_variable(symbol_var, variable)
+    for declaration, literal in declares.items():
+        variable = SetVariable(
+            declaration.label,
+            declaration.name,
+            literal,
+            is_user_variable=declaration.name in manager.user_variable_names,
+        )
+        manager.add_variable(declaration.name, variable)
         manager.add_literal_var(literal, variable)
 
         add_watch(literal)
         add_watch(-literal)
 
     assigns = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_set_assign)
-    for (symbol_var, expr, condition, name), literal in assigns.items():
+    for assignment, literal in assigns.items():
         try:
-            setvar: SetVariable = cast(SetVariable, manager.get_variable(symbol_var, SetVariable.__name__))
+            setvar: SetVariable = cast(SetVariable, manager.get_variable(assignment.name, SetVariable.__name__))
         except KeyError:
             continue
-        condition_value = manager.get_variable_value(condition, literal)
-        value = manager.get_variable_value(expr, literal)
+        condition_value = manager.get_variable_value(assignment.condition, literal)
+        value = manager.get_variable_value(assignment.member, literal)
         setvar.add_value(value, condition_value)
         manager.add_expr_owner(value, setvar)
         manager.add_expr_owner(condition_value, setvar)
@@ -406,23 +419,28 @@ def get_multimap_declarations(
         add_watch: Register a watch while respecting check-only mode.
     """
     declares = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_multimap_declare)
-    for (symbol_var, name), literal in declares.items():
-        variable = DictVariable(name, symbol_var, literal, is_user_variable=symbol_var in manager.user_variable_names)
-        manager.add_variable(symbol_var, variable)
+    for declaration, literal in declares.items():
+        variable = DictVariable(
+            declaration.label,
+            declaration.name,
+            literal,
+            is_user_variable=declaration.name in manager.user_variable_names,
+        )
+        manager.add_variable(declaration.name, variable)
         manager.add_literal_var(literal, variable)
 
         add_watch(literal)
         add_watch(-literal)
 
     assigns = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_multimap_assign)
-    for (symbol_var, key_expr, expr, condition, name), literal in assigns.items():
+    for assignment, literal in assigns.items():
         try:
-            dictvar: DictVariable = cast(DictVariable, manager.get_variable(symbol_var, DictVariable.__name__))
+            dictvar: DictVariable = cast(DictVariable, manager.get_variable(assignment.name, DictVariable.__name__))
         except KeyError:
             continue
-        key_value = manager.get_variable_value(key_expr, 1)
-        value = manager.get_variable_value(expr, literal)
-        condition_value = manager.get_variable_value(condition, literal)
+        key_value = manager.get_variable_value(assignment.key, 1)
+        value = manager.get_variable_value(assignment.val, literal)
+        condition_value = manager.get_variable_value(assignment.condition, literal)
         dictvar.add_value(key_value, value, condition_value)
         manager.add_expr_owner(key_value, dictvar)
         manager.add_expr_owner(value, dictvar)

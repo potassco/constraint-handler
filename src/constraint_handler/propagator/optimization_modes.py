@@ -134,11 +134,11 @@ class OptimizationModeHandler:
         """
         max_sums = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_optimize_maximizeSum)
 
-        for (expr, symbol, priority, _), literal in max_sums.items():
-            value = get_variable_value(expr, literal)
+        for atom, literal in max_sums.items():
+            value = get_variable_value(atom.value, literal)
             add_watch(literal)
             add_watch(-literal)
-            self.add_value(symbol, value, priority)
+            self.add_value(atom.id, value, atom.priority)
 
         self.initialize_best_value()
 

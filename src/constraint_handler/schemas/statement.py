@@ -1,34 +1,40 @@
 from __future__ import annotations
 
-import typing
+from dataclasses import dataclass
 
 import constraint_handler.schemas.expression as expression
 
 
-class Assert(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Assert:
     expr: expression.Expr
 
 
-class Assign(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Assign:
     var: expression.constant
     expr: expression.Expr
 
 
-class If(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class If:
     cond: expression.Expr
     then: Stmt
     else_: Stmt
 
 
-class Noop(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Noop:
     pass
 
 
-class Statement_python(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Statement_python:
     code: str
 
 
-class Seq2(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Seq2:
     fst: Stmt
     snd: Stmt
 

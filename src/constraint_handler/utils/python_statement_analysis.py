@@ -10,7 +10,7 @@ import itertools
 import types
 import typing
 from collections.abc import Mapping
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import clingo
 
@@ -193,7 +193,8 @@ def _globals_to_type_env(global_env: Mapping[str, object]) -> dict[str, frozense
     return {name: _value_to_type(value) for name, value in global_env.items() if isinstance(name, str)}
 
 
-class StatementAnalysisResult(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class StatementAnalysisResult:
     """Result of a statement-level name/type analysis."""
 
     name_types: dict[str, frozenset[TypeInfo]]

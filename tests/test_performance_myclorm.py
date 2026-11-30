@@ -85,17 +85,13 @@ propagator_init = BenchmarkPropagateInit(
                         clingo.Function(f"variable_{index}"), make_expression(index), clingo.Function("benchmark")
                     )
                 ),
-                index * 7 + 1,
-            ),
-            BenchmarkSymbolicAtom(
-                myClorm.pytocl(propagator_atom.Propagator_ensure(make_expression(index), clingo.Function("benchmark"))),
-                index * 7 + 2,
+                index * 6 + 1,
             ),
             BenchmarkSymbolicAtom(
                 myClorm.pytocl(
                     propagator_atom.Propagator_share_value(make_expression(index), clingo.Function("benchmark"))
                 ),
-                index * 7 + 3,
+                index * 6 + 2,
             ),
             BenchmarkSymbolicAtom(
                 myClorm.pytocl(
@@ -105,13 +101,13 @@ propagator_init = BenchmarkPropagateInit(
                         clingo.Function("benchmark"),
                     )
                 ),
-                index * 7 + 4,
+                index * 6 + 3,
             ),
             BenchmarkSymbolicAtom(
                 myClorm.pytocl(
                     propagator_atom.Propagator_bool_evaluate(make_expression(index), clingo.Function("benchmark"))
                 ),
-                index * 7 + 5,
+                index * 6 + 4,
             ),
             BenchmarkSymbolicAtom(
                 myClorm.pytocl(
@@ -122,7 +118,7 @@ propagator_init = BenchmarkPropagateInit(
                         clingo.Function("benchmark"),
                     )
                 ),
-                index * 7 + 6,
+                index * 6 + 5,
             ),
             BenchmarkSymbolicAtom(
                 myClorm.pytocl(
@@ -134,7 +130,7 @@ propagator_init = BenchmarkPropagateInit(
                         clingo.Function("benchmark"),
                     )
                 ),
-                index * 7 + 7,
+                index * 6 + 6,
             ),
         )
     )
@@ -206,7 +202,6 @@ def run_myclorm_propagator_init() -> None:
     myClorm.cltopy.cache_clear()
     for target in (
         propagator_atom.Propagator_variable_define,
-        propagator_atom.Propagator_ensure,
         propagator_atom.Propagator_share_value,
         propagator_atom.Propagator_evaluate,
         propagator_atom.Propagator_bool_evaluate,

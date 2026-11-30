@@ -2,6 +2,7 @@
 
 ## Ongoing
 
+- - Use dataclasses as the basis for the python schemas
 - - Change pythonExtract and python operators to be consistently
     non-recoverable
 - add an optional argument to `add_to_control` to dump readable programs after

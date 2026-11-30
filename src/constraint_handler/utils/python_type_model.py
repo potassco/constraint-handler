@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
-from typing import NamedTuple
 
 import clingo
 
@@ -16,23 +16,28 @@ class UnsupportedType:
     """Marker type used when expression type is outside supported model types."""
 
 
-class ListOf(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class ListOf:
     element_types: TypeInfo
 
 
-class TupleOf(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class TupleOf:
     element_types: tuple[TypeInfo, ...]
 
 
-class RepeatedTupleOf(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class RepeatedTupleOf:
     element_type: TypeInfo
 
 
-class SetOf(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class SetOf:
     element_types: TypeInfo
 
 
-class DictOf(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class DictOf:
     key_types: TypeInfo
     value_types: TypeInfo
 
@@ -46,7 +51,8 @@ class Scalar(Enum):
     SYMBOL = clingo.Symbol
 
 
-class FunctionType(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class FunctionType:
     input_types: tuple[TypeInfo, ...] | None
     return_type: TypeInfo
 

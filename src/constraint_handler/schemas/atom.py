@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import clingo
 
@@ -12,39 +12,45 @@ import constraint_handler.schemas.statement as statement
 LABEL_ANONYMOUS: expression.constant = clingo.Function("_label_anonymous")
 
 
-class FailIntegrity(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class FailIntegrity:
     pass
 
 
-class Variable_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_assign:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_choice(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_choice:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_declare:
     name: expression.constant
     domain: domain.Domain
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_define(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_define:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_default(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_default:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
@@ -52,14 +58,16 @@ class Variable_default(NamedTuple):
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_domain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_domain:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Variable_element(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_element:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
@@ -69,19 +77,22 @@ class Variable_element(NamedTuple):
 type VariableAtom = Variable_assign | Variable_choice | Variable_declare | Variable_default | Variable_define | Variable_domain | Variable_element
 
 
-class Bool_evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Bool_evaluate:
     expr: expression.Expr
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Set_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set_assign:
     name: expression.constant
     member: expression.Expr
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Set_baseDomain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set_baseDomain:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr = expression.TRUE
@@ -91,7 +102,8 @@ class Set_baseDomain(NamedTuple):
 type SetAtom = Set_assign | Set_baseDomain
 
 
-class Multimap_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Multimap_assign:
     name: expression.constant
     key: expression.Expr
     val: expression.Expr
@@ -99,7 +111,8 @@ class Multimap_assign(NamedTuple):
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Execution_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Execution_declare:
     name: expression.constant
     body: statement.Stmt
     inputs_vars: myClorm.ImmutableList[expression.constant]
@@ -108,7 +121,8 @@ class Execution_declare(NamedTuple):
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Optimize_maximizeSum(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Optimize_maximizeSum:
     value: expression.Expr
     id: expression.constant = 0
     priority: expression.constant = 0
@@ -116,7 +130,8 @@ class Optimize_maximizeSum(NamedTuple):
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Optimize_precision(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Optimize_precision:
     value: expression.Expr
     priority: expression.constant
 
@@ -124,18 +139,21 @@ class Optimize_precision(NamedTuple):
 type OptimizeAtom = Optimize_maximizeSum | Optimize_precision
 
 
-class Preference_maximizeScore(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_maximizeScore:
     pass
 
 
-class Preference_holds(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_holds:
     value: expression.Expr
     factor: int = 1
     condition: expression.Expr = expression.TRUE
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Preference_variableValue(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_variableValue:
     variable: expression.constant
     value: expression.Expr
     factor: int = 1
@@ -146,17 +164,20 @@ class Preference_variableValue(NamedTuple):
 type PreferenceAtom = Preference_maximizeScore | Preference_holds | Preference_variableValue
 
 
-class Ensure(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ensure:
     expr: expression.Expr
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Check(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Check:
     expr: expression.Expr
     label: expression.constant = LABEL_ANONYMOUS
 
 
-class Evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Evaluate:
     expr: expression.Expr
     label: expression.constant = LABEL_ANONYMOUS
 

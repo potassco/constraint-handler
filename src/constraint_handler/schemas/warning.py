@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import typing
+from dataclasses import dataclass
 
 # import constraint_handler.schemas.expression as expression
 import constraint_handler.utils.common as common
 
 
-class Correction(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Correction:
     reason: typing.Any
 
 
-class Error(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Error:
     kind: Kind
     message: typing.Any
 
@@ -21,36 +24,42 @@ ExpressionWarning = common.PPEnum(
 )
 
 
-class Expression(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Expression:
     symbol: ExpressionWarning
 
 
-class OtherError(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class OtherError:
     pass
 
 
 PreferenceWarning = common.PPEnum("PreferenceWarning", ["unsupported"])
 
 
-class Preference(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference:
     symbol: PreferenceWarning
 
 
-class Propagator(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator:
     pass
 
 
 StatementWarning = common.PPEnum("StatementWarning", ["notImplemented", "evaluatorError", "pythonError", "syntaxError"])
 
 
-class Statement(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Statement:
     symbol: StatementWarning
 
 
 TypeWarning = common.PPEnum("TypeWarning", ["notSupported", "noConsistentType", "untyped"])
 
 
-class Type(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Type:
     symbol: TypeWarning
 
 
@@ -60,31 +69,49 @@ VariableWarning = common.PPEnum(
 )
 
 
-class Variable(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable:
     symbol: VariableWarning
 
 
 type Kind = Correction | Expression | OtherError | Preference | Propagator | Statement | Type | Variable
 
 
-class Warning(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Warning:
     id: Kind
     declarations: tuple[typing.Any, ...]  # expression.constant
     info: typing.Any
 
 
-Warning_raised0 = typing.NamedTuple("Warning_raised", [])
-Warning_raised1 = typing.NamedTuple("Warning_raised", [("symbol", Kind)])
-Warning_raised2 = typing.NamedTuple("Warning_raised", [("symbol", Kind), ("declarations", tuple[typing.Any, ...])])
+@dataclass(frozen=True, slots=True)
+class Warning_raised0:
+    __predicate_name__: typing.ClassVar[str] = "Warning_raised"
+
+
+@dataclass(frozen=True, slots=True)
+class Warning_raised1:
+    symbol: Kind
+    __predicate_name__: typing.ClassVar[str] = "Warning_raised"
+
+
+@dataclass(frozen=True, slots=True)
+class Warning_raised2:
+    symbol: Kind
+    declarations: tuple[typing.Any, ...]
+    __predicate_name__: typing.ClassVar[str] = "Warning_raised"
+
 
 type Warning_raised = Warning_raised0 | Warning_raised1 | Warning_raised2
 
 
-class Warning_forbid(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Warning_forbid:
     symbol: Kind
     label: typing.Any  # expression.constant
 
 
-class Warning_ignore(typing.NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Warning_ignore:
     symbol: Kind
     label: typing.Any  # expression.constant

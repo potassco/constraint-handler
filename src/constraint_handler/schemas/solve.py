@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import constraint_handler.schemas.core as core
 import constraint_handler.schemas.expression as expression
 
 
-class Share_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Share_value:
     expr: expression.Expr
 
 
@@ -25,6 +26,7 @@ type Atom = (
 )
 
 
-class Ch_solve(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ch_solve:
     declaration: Atom
     label: expression.constant

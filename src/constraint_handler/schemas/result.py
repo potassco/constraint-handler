@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, NamedTuple
+from dataclasses import dataclass
+from typing import Any
 
 import clingo
 
@@ -10,47 +11,55 @@ import constraint_handler.schemas.type_ as type_m
 import constraint_handler.schemas.warning as warning
 
 
-class EvalResult(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class EvalResult:
     value: Any
     errors: tuple[tuple[warning.Kind, str], ...]
 
 
-class Bool_evaluated(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Bool_evaluated:
     expr: expression.Expr
     value: expression.ReducedExpr
 
 
-class Set_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set_value:
     name: expression.constant
     elt: expression.ReducedExpr
 
 
-class Multimap_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Multimap_value:
     name: expression.constant
     key: expression.ReducedExpr
     cst: expression.ReducedExpr
 
 
-class Optimize_modelValue(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Optimize_modelValue:
     label: expression.constant
     priority: expression.constant
     total: expression.ReducedExpr
 
 
-class Optimize_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Optimize_value:
     label: expression.constant
     priority: expression.constant
     total: expression.ReducedExpr
 
 
-class Preference_score(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_score:
     score: int
 
 
 type OptimizeResult = Optimize_modelValue | Optimize_value
 
 
-class Value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Value:
     name: expression.constant
     val: expression.ReducedExpr
 
@@ -58,20 +67,24 @@ class Value(NamedTuple):
         return f"Value({str(self.name)},{str(self.val)})"
 
 
-class Variable_declared(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_declared:
     name: expression.constant
 
 
-class Variable_defined(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_defined:
     name: expression.constant
 
 
-class Variable_typed(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_typed:
     name: expression.constant
     type_: type_m.BaseType | type_m.OtherType | clingo.Symbol
 
 
-class Evaluated(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Evaluated:
     expr: expression.Expr
     value: expression.ReducedExpr
 
