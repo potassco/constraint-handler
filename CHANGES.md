@@ -2,6 +2,8 @@
 
 ## Ongoing
 
+## v0.0.12
+
 - - Use dataclasses as the basis for the python schemas
 - - Change pythonExtract and python operators to be consistently
     non-recoverable
