@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
-import constraint_handler.schemas.atom as atom
 import constraint_handler.schemas.domain as domain
 import constraint_handler.schemas.expression as expression
 import constraint_handler.schemas.result as result
@@ -19,91 +18,96 @@ Join = domain.Join
 Meet = domain.Meet
 
 
-class Propagator_variable_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_variable_declare:
     name: expression.constant
     domain: domain.Domain
     label: expression.constant
 
 
-class Propagator_variable_define(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_variable_define:
     name: expression.constant
     value: expression.Expr
     label: expression.constant
 
 
-class Propagator_variable_domain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_variable_domain:
     name: expression.constant
     value: expression.Expr
     label: expression.constant
 
 
-class Propagator_ensure(atom.Ensure):
-    pass
+@dataclass(frozen=True, slots=True)
+class Propagator_bool_evaluate:
+    expr: expression.Expr
+    label: expression.constant
 
 
-class Propagator_bool_evaluate(atom.Bool_evaluate):
-    pass
-
-
-class Propagator_set_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_set_declare:
     name: expression.constant
     label: expression.constant
 
 
-class Propagator_set_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_set_assign:
     name: expression.constant
     member: expression.Expr
     condition: expression.Expr
     label: expression.constant
 
 
-class Propagator_set_baseDomain(atom.Set_baseDomain):
-    pass
-
-
-class Propagator_multimap_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_multimap_declare:
     name: expression.constant
     label: expression.constant
 
 
-class Propagator_multimap_assign(atom.Multimap_assign):
-    pass
+@dataclass(frozen=True, slots=True)
+class Propagator_multimap_assign:
+    name: expression.constant
+    key: expression.Expr
+    val: expression.Expr
+    condition: expression.Expr
+    label: expression.constant
 
 
-class Propagator_optimize_maximizeSum(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_optimize_maximizeSum:
     value: expression.Expr
     id: expression.constant
     priority: expression.constant
     label: expression.constant
 
 
-class Propagator_share_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_share_value:
     expr: expression.Expr
     label: expression.constant
 
 
-class Propagator_optimize_precision(atom.Optimize_precision):
-    pass
-
-
-class Propagator_execution_declare(atom.Execution_declare):
-    pass
-
-
-class Propagator_evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_evaluate:
     ref: expression.Expr
     expr: expression.Expr
     label: expression.constant
 
 
-class Propagator_warning_forbid(warning.Warning_forbid):
-    pass
+@dataclass(frozen=True, slots=True)
+class Propagator_warning_forbid:
+    symbol: warning.Kind
+    label: expression.constant
 
 
-class Propagator_warning_ignore(warning.Warning_ignore):
-    pass
+@dataclass(frozen=True, slots=True)
+class Propagator_warning_ignore:
+    symbol: warning.Kind
+    label: expression.constant
 
 
-class Propagator_variable_interface(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Propagator_variable_interface:
     variable: expression.constant
     label: expression.constant

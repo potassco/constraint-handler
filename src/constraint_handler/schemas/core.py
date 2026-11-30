@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import clingo
 
@@ -8,73 +8,85 @@ import constraint_handler.schemas.domain as domain  # fmt: skip
 import constraint_handler.schemas.expression as expression
 
 
-class Variable_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_assign:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Variable_choice(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_choice:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Variable_declare(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_declare:
     name: expression.constant
     domain: domain.Domain
     condition: expression.Expr
 
 
-class Variable_define(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_define:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Variable_default(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_default:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
     priority: expression.constant
 
 
-class Variable_domain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_domain:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Variable_element(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_element:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Bool_evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Bool_evaluate:
     expr: expression.Expr
 
 
-class Set_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set_assign:
     name: expression.constant
     member: expression.Expr
     condition: expression.Expr
 
 
-class Set_baseDomain(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Set_baseDomain:
     name: expression.constant
     value: expression.Expr
     condition: expression.Expr
 
 
-class Multimap_assign(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Multimap_assign:
     name: expression.constant
     key: expression.Expr
     val: expression.Expr
     condition: expression.Expr
 
 
-class Optimize_component(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Optimize_component:
     value: expression.Expr
     precision: expression.Expr
     id: expression.constant
@@ -82,11 +94,13 @@ class Optimize_component(NamedTuple):
     condition: expression.Expr
 
 
-class Preference_maximizeScore(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_maximizeScore:
     pass
 
 
-class Preference_holds(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Preference_holds:
     factor: int
     condition: expression.Expr
 
@@ -94,23 +108,28 @@ class Preference_holds(NamedTuple):
 type PreferenceAtom = Preference_maximizeScore | Preference_holds
 
 
-class Ensure(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ensure:
     expr: expression.Expr
 
 
-class Check(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Check:
     expr: expression.Expr
 
 
-class Evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Evaluate:
     expr: expression.Expr
 
 
-class Engine_request(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Engine_request:
     engine: expression.constant
 
 
-class Warning_raise(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Warning_raise:
     kind: expression.constant
     message: expression.constant
     condition: expression.Expr
@@ -119,6 +138,7 @@ class Warning_raise(NamedTuple):
 type Atom = Bool_evaluate | Check | Engine_request | Ensure | Evaluate | Multimap_assign | Optimize_component | PreferenceAtom | Set_assign | Set_baseDomain | Variable_assign | Variable_choice | Variable_declare | Variable_default | Variable_define | Variable_domain | Variable_element | Warning_raise
 
 
-class Ch_core(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ch_core:
     declaration: Atom
     label: expression.constant

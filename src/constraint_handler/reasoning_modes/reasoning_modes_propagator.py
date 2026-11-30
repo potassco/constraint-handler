@@ -710,34 +710,36 @@ class ReasoningModesPropagator(clingo.Propagator):
         multimap_values = myClorm.findInControl(control, result.Multimap_value)
         set_sources: list[tuple[clingo.Symbol, expression.Expr, int]] = []
 
-        for atom, (expr, value) in se_values.items():
-            if not isinstance(expr, expression.Variable):
+        for atom, se_value in se_values.items():
+            if not isinstance(se_value.expr, expression.Variable):
                 continue
-            name = _variable_to_symbol(expr)
+            name = _variable_to_symbol(se_value.expr)
             if name not in user_variables:
                 continue
-            if isinstance(value, internal.Ref) and str(value.type_) == "set":
+            if isinstance(se_value.val, internal.Ref) and str(se_value.val.type_) == "set":
                 self._variables.setdefault(name, _SetVariable(name))
-                set_sources.append((name, value.expr, atom.literal))
-            elif isinstance(value, internal.Ref) and str(value.type_) == "multimap":
+                set_sources.append((name, se_value.val.expr, atom.literal))
+            elif isinstance(se_value.val, internal.Ref) and str(se_value.val.type_) == "multimap":
                 self._variables.setdefault(name, _MultimapVariable(name))
             else:
                 scalar = self._variables.setdefault(name, _ScalarVariable(name))
                 if isinstance(scalar, _ScalarVariable):
-                    scalar.possible_values.append(_Value(atom.literal, _python_value(value)))
+                    scalar.possible_values.append(_Value(atom.literal, _python_value(se_value.val)))
 
         set_members: dict[clingo.Symbol, dict[Any, list[tuple[int, int]]]] = {}
-        for atom, (expr, value) in set_values.items():
+        for atom, set_value in set_values.items():
             for name, source, source_literal in set_sources:
-                if expr == source and isinstance(self._variables.get(name), _SetVariable):
+                if set_value.expr == source and isinstance(self._variables.get(name), _SetVariable):
                     members = set_members.setdefault(name, {})
-                    members.setdefault(_python_value(value), []).append((source_literal, atom.literal))
+                    members.setdefault(_python_value(set_value.val), []).append((source_literal, atom.literal))
 
-        for atom, (name, key, value) in multimap_values.items():
-            variable_name = myClorm.pytocl(expression.Variable(name)).arguments[0]
+        for atom, value_atom in multimap_values.items():
+            variable_name = myClorm.pytocl(expression.Variable(value_atom.name)).arguments[0]
             variable = self._variables.get(variable_name)
             if isinstance(variable, _MultimapVariable):
-                variable.possible_values.append(_PairValue(atom.literal, _python_value(key), _python_value(value)))
+                variable.possible_values.append(
+                    _PairValue(atom.literal, _python_value(value_atom.key), _python_value(value_atom.cst))
+                )
 
         # add an "absent from model" value to scalars
         # only for intersection mode as it is the only one that can progress with the "absent from model" value

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import clingo
 import pytest
 
@@ -103,7 +105,7 @@ def test_optimization():
 def test_execution_condition(condition):
     declaration = Execution_declare("p", Assign("x", Val(BaseType.int, 3)), (), ("x", ()))
     if condition is not None:
-        declaration = declaration._replace(condition=Val(BaseType.bool, condition), label="execution_label")
+        declaration = replace(declaration, condition=Val(BaseType.bool, condition), label="execution_label")
 
     ctrl = clingo.Control()
     constraint_handler.add_to_control(ctrl)

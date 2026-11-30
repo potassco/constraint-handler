@@ -20,7 +20,7 @@ def pythonListElements(clL):
 @cache
 def pythonReversedList(clL):
     elements = _list_elements(clL)
-    return [] if elements is None else myClorm.pytocl(list(reversed(elements)))
+    return [] if elements is None else myClorm.pytocl(myClorm.ImmutableList(reversed(elements)))
 
 
 @cache

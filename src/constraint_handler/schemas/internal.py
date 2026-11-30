@@ -1,52 +1,69 @@
 from __future__ import annotations
 
-from collections import namedtuple
-from typing import NamedTuple
+import typing
+from dataclasses import dataclass
 
 import clingo
 
 import constraint_handler.schemas.expression as expression
 import constraint_handler.schemas.type_ as type_m
 
-Main_solverIdentifiers = namedtuple("_main_solverIdentifiers", ["id"])
-Main_solverIdentifiers.__annotations__ = {"id": list[expression.constant]}
+
+@dataclass(frozen=True, slots=True)
+class Main_solverIdentifiers:
+    id: list[expression.constant]
+    __predicate_name__: typing.ClassVar[str] = "_main_solverIdentifiers"
 
 
-class Ref(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ref:
     type_: type_m.BaseType | clingo.Symbol
     expr: expression.Expr
 
 
-class _set_contains(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _set_contains:
     expr: expression.Expr
     val: expression.Val | Ref
 
 
-class _se_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _se_value:
     expr: expression.Expr
     val: expression.Val | Ref
 
 
-class _bool_evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _bool_evaluate:
     expr: expression.Expr
     label: expression.constant
 
 
-class _bool_evaluated(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _bool_evaluated:
     expr: expression.Expr
     value: expression.ReducedExpr
 
 
-class _shared_value(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _propagator_bool_evaluated:
+    expr: expression.Expr
+    value: expression.ReducedExpr
+
+
+@dataclass(frozen=True, slots=True)
+class _shared_value:
     expr: expression.Expr
     val: expression.ReducedExpr
 
 
-class _variable_declared(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _variable_declared:
     name: expression.constant
 
 
-class _optimize_component(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class _optimize_component:
     expr: expression.Expr
     original: expression.Expr
     precision: clingo.Symbol
@@ -56,5 +73,6 @@ class _optimize_component(NamedTuple):
     label: expression.constant
 
 
-class Valid(NamedTuple):
-    result: type.Any
+@dataclass(frozen=True, slots=True)
+class Valid:
+    result: typing.Any

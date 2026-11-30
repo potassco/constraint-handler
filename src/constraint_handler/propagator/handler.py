@@ -698,13 +698,13 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         forbidden_warnings = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_warning_forbid)
         ignored_warnings = myClorm.findInPropagateInit(ctl, prop_atom.Propagator_warning_ignore)
 
-        for (error, name), literal in forbidden_warnings.items():
-            self.forbidden_warnings[error] = literal
+        for warning, literal in forbidden_warnings.items():
+            self.forbidden_warnings[warning.symbol] = literal
 
-        for (error, name), literal in ignored_warnings.items():
+        for warning, literal in ignored_warnings.items():
             # Initially, set to False, and only set to True if the warning is actually observed
             # The actual value is set in the check function
-            self.ignored_warnings[error] = literal, False
+            self.ignored_warnings[warning.symbol] = literal, False
 
         # If a forbidden warning exists already, add empty constraint to make the program unsat
         # Since the warning comes from just reading the input

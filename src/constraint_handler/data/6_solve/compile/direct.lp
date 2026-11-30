@@ -32,14 +32,17 @@ _expression_dynamicTainted(EXPR) :- _expression(compile,EXPR), _expression_safeQ
 _se_value(EXPR,bad) :- _expression(compile,EXPR), _expression_safeQuery(EXPR), _expression_operationOperator(sugar,EXPR,OP), _expression_dynamicTainted(OP).
 _se_value(EXPR,bad) :- _expression(compile,EXPR), _expression_safeQuery(EXPR), _expression_operationIndex(sugar,EXPR,IDX,F), _expression_dynamicTainted(F), _expression_operationOperator(sugar,EXPR,OP), not _operator_recoverable(OP).
 
-
-_argument_value(operation(OP,ARGS),V) :- _expression(compile,operation(OP,ARGS)), _expression_operationIndex(compile,operation(OP,ARGS),IDX,ARG), _se_value(ARG,V).
-_se_value(operation(OP,ARGS),bad) :- _argument_value(operation(OP,ARGS),bad), not _operator_recoverable(OP), not _expression_safe(operation(OP,ARGS)).
+_expression_contains_bad(EXPR) :- _se_value(EXPR,bad).
+_expression_contains_bad(EXPR) :- _expression_tupleIndex(compile,EXPR,IDX,F), _expression_contains_bad(F).
+_se_value(operation(OP,ARGS),bad) :-
+    _expression(compile,operation(OP,ARGS)), _expression_operationIndex(compile,operation(OP,ARGS),IDX,ARG),
+    _expression_contains_bad(ARG), not _operator_recoverable(OP), not _expression_safe(operation(OP,ARGS)).
 
 %%%%%%%%%%%%%%%%% _computedIdx operators
 _direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), _expression_safe(operation(OP,ARGS)).
 _direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), _operator_recoverable(OP).
-_direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), not _operator_recoverable(OP), not _argument_value(operation(OP,ARGS),bad).
+_direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), not _operator_recoverable(OP),
+    #false : _expression_operationIndex(compile,operation(OP,ARGS),IDX,ARG), _expression_contains_bad(ARG).
 %_direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), not _expression_safe(operation(OP,ARGS)), not _operator_recoverable(OP), not _direct_bad_operation(OP,ARGS).
 %_direct_queryOperation(operation(OP,ARGS)) :- direct_query(operation(OP,ARGS)), not _operator_recoverable(OP), not _safe_bad(operation(OP,ARGS)). %% TODO: use static tainted instead
 %_se_value(E,bad) :- _expression_dynamicTainted(E).
@@ -64,7 +67,7 @@ _computedIdx(E,VO) :- _lambda_aux(E,RED), _se_value(RED,VO).
 _direct_implode(V) :- _computeIdx(E,python(STR)), _computeIdx(E,IDX,V).
 _direct_imploded_args_aux(E,IDX,()) :- _computeIdx(E,python(STR)), _expression_operationLength(compile,E,IDX).
 _direct_imploded_args_aux(E,IDX,(IMP,L)) :- _direct_imploded_args_aux(E,IDX+1,L), _computeIdx(E,IDX,V),
-    _direct_imploded(V,IMP).
+    _direct_imploded(V,IMP), IMP != bad, #false : IMP=(BINDING,bad).
 
 _python_request(E,operation(python(S),L)) :- _computeIdx(E,python(S)), _direct_imploded_args_aux(E,0,L).
 

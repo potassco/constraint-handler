@@ -42,6 +42,7 @@ _bool_evaluate/2.
 ### Output predicates
 
 _bool_evaluated/2.
+_propagator_bool_evaluated/2.
 _warning/3.
 _se_value/2.
 ch_solve(set_assign/3,LBL).

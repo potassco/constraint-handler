@@ -4,7 +4,7 @@ import dataclasses
 import enum
 import types
 import typing
-from functools import cache
+from functools import cache, lru_cache
 
 import clingo
 
@@ -64,6 +64,7 @@ class ImmutableList(tuple):
         return cls(un)
 
 
+_HASHABLE_CONTAINERS = {list: ImmutableList, set: frozenset}
 _NO_CUSTOM_CONVERTER = object()
 _cltopy_cache = {}
 
@@ -105,7 +106,8 @@ def _substitute_typevars(target, typevars):
 
 @cache
 def _get_record_predicate_name(target):
-    return predicatedefn_default_predicate_name(target.__name__)
+    name = getattr(target, "__predicate_name__", target.__name__)
+    return predicatedefn_default_predicate_name(name)
 
 
 @cache
@@ -163,6 +165,13 @@ def _resolve_custom_converter(target, name, value):
     return _NO_CUSTOM_CONVERTER
 
 
+def _pytocl_cache_value(value):
+    container_type = _HASHABLE_CONTAINERS.get(type(value), type(value))
+    if container_type in (tuple, ImmutableList, frozenset):
+        return container_type(_pytocl_cache_value(element) for element in value)
+    return value
+
+
 def pytocl(v, target_type=None):
     """Encode a Python value as a Clingo symbol.
 
@@ -173,6 +182,23 @@ def pytocl(v, target_type=None):
     >>> print(symbol)
     (1,("two",(3,())))
     """
+    try:
+        return _pytocl(v, target_type)
+    except TypeError:
+        try:
+            hash((v, target_type))
+        except TypeError:
+            v = _pytocl_cache_value(v)
+        else:
+            raise
+    try:
+        return _pytocl(v, target_type)
+    except TypeError:
+        return _pytocl.__wrapped__(v, target_type)
+
+
+@lru_cache(maxsize=None, typed=True)
+def _pytocl(v, target_type=None):
     if target_type is None:
         target_type = type(v)
 
@@ -183,7 +209,8 @@ def pytocl(v, target_type=None):
             return custom_value
         if target_class == typing.Any:
             return v
-        if not isinstance(target_class, type) or not isinstance(v, target_class):
+        cache_type = _HASHABLE_CONTAINERS.get(target_class)
+        if not isinstance(target_class, type) or not isinstance(v, cache_type or target_class):
             continue
         if issubclass(target_class, clingo.Symbol):
             return v

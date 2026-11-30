@@ -1,22 +1,25 @@
 from __future__ import annotations
 
-from typing import NamedTuple
+from dataclasses import dataclass
 
 import constraint_handler.schemas.expression as expression
 
 
-class Evaluate(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Evaluate:
     ref: expression.Expr
     expr: expression.Expr
 
 
-class Variable_interface(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Variable_interface:
     variable: expression.constant
 
 
 type Atom = Evaluate | Variable_interface
 
 
-class Ch_post(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class Ch_post:
     declaration: Atom
     label: expression.constant
