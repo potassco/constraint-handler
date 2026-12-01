@@ -773,6 +773,7 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         if self.optimization.enabled:
             errors.extend(self.optimization.get_errors())
         errors.extend(self.errors)
+        errors.extend(self.configuration_errors)
         self.python_model = ModelBuilder(self.ignored_warnings).build(
             self.variable_manager.get_variables(), self.evaluatevars, errors
         )
