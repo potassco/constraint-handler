@@ -139,8 +139,6 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         self.reasoning_mode_handler.add_helper_atoms(init, self.variable_manager.get_variables())
         self.optimization.add_helper_atoms(init, self.add_watch)
 
-        self.get_forbidden_warnings(init)
-
         self.variable_manager.compute_ranks()
 
         # valuations = self.preprocess()
@@ -165,6 +163,8 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         if len(self.variable_manager) > 0:
             for _warning in self.reasoning_mode_handler.warnings:
                 self.configuration_errors.append(_warning)
+
+        self.get_forbidden_warnings(init)
 
     def add_watch(self, lit: int) -> None:
         """
@@ -713,7 +713,7 @@ class ConstraintHandlerPropagator(clingo.Propagator):
 
         # If a forbidden warning exists already, add empty constraint to make the program unsat
         # Since the warning comes from just reading the input
-        for __warning in self.errors:
+        for __warning in self.errors + self.configuration_errors:
             if __warning.id in self.forbidden_warnings:
                 literal = self.forbidden_warnings[__warning.id]
                 if ctl.assignment.is_true(literal):
