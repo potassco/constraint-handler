@@ -93,13 +93,8 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         Args:
             ctl: Clingo control instance.
         """
-        reasoning_warning = self.reasoning_mode_handler.configure(ctl)
-        if reasoning_warning is not None:
-            self.configuration_errors.append(reasoning_warning)
-
-        optimization_warning = self.optimization.configure(ctl)
-        if optimization_warning is not None:
-            self.configuration_errors.append(optimization_warning)
+        self.reasoning_mode_handler.configure(ctl)
+        self.optimization.configure(ctl)
 
     def _reset_init_state(self, check_only: bool) -> None:
         """Reset state derived from the current solver initialization."""
@@ -144,8 +139,6 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         self.reasoning_mode_handler.add_helper_atoms(init, self.variable_manager.get_variables())
         self.optimization.add_helper_atoms(init, self.add_watch)
 
-        self.get_forbidden_warnings(init)
-
         self.variable_manager.compute_ranks()
 
         # valuations = self.preprocess()
@@ -160,6 +153,18 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         # run propagate with literal 1
         # We do this explicitly here since it does not happen on solve calls after the first one
         self.propagate(init, [1])
+
+        # if optimization is used add the arning to the configuration warnings
+        if self.optimization.enabled:
+            for _warning in self.optimization.warnings:
+                self.configuration_errors.append(_warning)
+
+        # if we handle any variables, then we add the reasoning mode warnings
+        if len(self.variable_manager) > 0:
+            for _warning in self.reasoning_mode_handler.warnings:
+                self.configuration_errors.append(_warning)
+
+        self.get_forbidden_warnings(init)
 
     def add_watch(self, lit: int) -> None:
         """
@@ -708,7 +713,7 @@ class ConstraintHandlerPropagator(clingo.Propagator):
 
         # If a forbidden warning exists already, add empty constraint to make the program unsat
         # Since the warning comes from just reading the input
-        for __warning in self.errors:
+        for __warning in self.errors + self.configuration_errors:
             if __warning.id in self.forbidden_warnings:
                 literal = self.forbidden_warnings[__warning.id]
                 if ctl.assignment.is_true(literal):
@@ -768,6 +773,7 @@ class ConstraintHandlerPropagator(clingo.Propagator):
         if self.optimization.enabled:
             errors.extend(self.optimization.get_errors())
         errors.extend(self.errors)
+        errors.extend(self.configuration_errors)
         self.python_model = ModelBuilder(self.ignored_warnings).build(
             self.variable_manager.get_variables(), self.evaluatevars, errors
         )
