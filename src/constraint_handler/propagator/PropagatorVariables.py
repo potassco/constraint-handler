@@ -3,7 +3,6 @@ from __future__ import annotations
 import sys
 from abc import abstractmethod
 from collections.abc import Iterable
-from itertools import product
 from typing import Any, Literal, Protocol, runtime_checkable
 
 import clingo
@@ -1275,8 +1274,8 @@ class Variable:
         if len(val) > 1:
             # multiple values assigned to the same variable
             # this is True even if the same value is assigned multiple times
-            self.decision_level = ctl.assignment.decision_level
-            self.value = ValueStatus.ASSIGNMENT_IS_FALSE
+            # we do not assign a value or update decision level since there should be a backtrack here
+            # and if we update we can interfere with the counting in the reset function of the propagator
             return EvaluationResult.CONFLICT
         elif len(val) == 0:
             if self.has_unassigned():
@@ -1290,17 +1289,14 @@ class Variable:
             elif any(ctl.assignment.is_true(domain_lit) for domain_lit in self.domain_literals):
                 # if all values are set and none are true, then it is set to false assignment
                 # And there is a conflict, as a having a domain true, means that the variable MUST have a value
-                self.decision_level = ctl.assignment.decision_level
-                self.value = ValueStatus.ASSIGNMENT_IS_FALSE
                 return EvaluationResult.CONFLICT
             else:
                 # if no domain lit is true, then we can treat it as false
                 val = [ValueStatus.ASSIGNMENT_IS_FALSE]
 
-        elif len(val) == 1:
-            if val[0] == self.value:
-                # same value as before
-                return EvaluationResult.NOT_CHANGED
+        elif len(val) == 1 and val[0] == self.value:
+            # same value as before
+            return EvaluationResult.NOT_CHANGED
 
         self.decision_level = ctl.assignment.decision_level
         self.value = val[0]
