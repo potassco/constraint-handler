@@ -295,6 +295,7 @@ execution_tests = [
     "execution/python_integrity",
     "execution/python_integrity_should_be_ignored",
     "execution/python_list",
+    "execution/python_overwritten_dead_input",
     "execution/python_set_empty_equality",
     "execution/python_syntax_error",
     "execution/python_syntax_error_return",
