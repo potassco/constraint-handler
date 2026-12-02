@@ -1,6 +1,6 @@
 _join_element(X,E) :- _passed((compile;ground),LBL,variable_element(X,E,C)), _se_value(C,val(bool,true)), _passed((compile;ground),DECL_LBL,variable_declare(X,join,DECL_COND)), _se_value(DECL_COND,val(bool,true)).
 _join_single(X,E) :- _join_element(X,E), 1 = #count { E2 : _join_element(X,E2) }.
-_join_multiple(X) :- _join_element(X,E1), _join_element(X,E2), E1 != E2.
+_join_multiple(X) :- _join_element(X,E1), _join_element(X,E2), E1 < E2.
 _join_value(X,bool,V) :- _join_element(X,E), _se_value(E,val(bool,V)).
 _join_value(X,int,V) :- _join_element(X,E), _se_value(E,val(int,V)).
 _join_value(X,float,V) :- _join_element(X,E), _se_value(E,val(float,V)).
