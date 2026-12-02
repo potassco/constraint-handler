@@ -2,6 +2,9 @@
 
 ## Ongoing
 
+- attempt not to ground `_variable_emptyDomain` when it can obviously be
+  skipped
+
 ## v0.0.12
 
 - - Use dataclasses as the basis for the python schemas
