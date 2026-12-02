@@ -25,13 +25,35 @@ _expression(defaultArgs,E) :- _expression_querySSA(PRG,SCOPE,E).
 
 _statement_pythonVarsResult(PRG,SCOPE,R) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _main_solverIdentifiers(ID), R=@pythonStatementVariables(CODE,(),ID).
 ch_core(warning_raise(KIND,MSG,val(bool,true)),PRG) :- _statement_pythonVarsResult(PRG,SCOPE,error(KIND,MSG)).
+_statement_pythonInputVar(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), X=@pythonStatementInputVariables(CODE).
 
 
-%%%%% statement_changed
-_statement_changed(assign(X,EX),X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)).
-_statement_changed(seq2(STM1,STM2),X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_changed((STM1;STM2),X).
-_statement_changed(if(EXPR,THEN,ELSE),X) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changed((THEN;ELSE),X).
-_statement_changed(statement_python(CODE),X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
+%%%%% statement_liveness
+_statement_expressionUses(SCOPE,X) :- _expression_querySSA(PRG,SCOPE,variable(X)).
+_statement_liveOut((PRG,()),X) :- _execution_outputVar(LBL,PRG,X,EX).
+_statement_liveOut((r,SCOPE),X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(S1,S2)), _statement_liveOut(SCOPE,X).
+_statement_liveOut((l,SCOPE),X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(S1,S2)), _statement_liveIn((r,SCOPE),X).
+_statement_liveOut((t,SCOPE),X) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,T,E)), _statement_liveOut(SCOPE,X).
+_statement_liveOut((e,SCOPE),X) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,T,E)), _statement_liveOut(SCOPE,X).
+
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(V,EX)), _statement_liveOut(SCOPE,X), V!=X.
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(V,EX)), _statement_expressionUses(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assert(E)), _statement_liveOut(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assert(E)), _statement_expressionUses(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,noop), _statement_liveOut(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(S1,S2)), _statement_liveIn((l,SCOPE),X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,T,E)), _statement_liveIn(((t; e),SCOPE),X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,T,E)), _statement_expressionUses(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_liveOut(SCOPE,X), not _statement_changes(SCOPE,X).
+_statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_pythonInputVar(SCOPE,X).
+
+
+%%%%% statement_changes
+% Variables assigned within this scope or its descendants; Python assignments count only when live out.
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)).
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_changes(((l; r),SCOPE),X).
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changes(((t; e),SCOPE),X).
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_liveOut(SCOPE,X), _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
 
 
 %%%%% statement_context
@@ -80,27 +102,14 @@ _statement_condition((e,SCOPE),(NE,ES)) :- _statement_querySSA(LBL,PRG,SCOPE,if(
 
 
 %%%%% statement_latest
-_statement_scoped(SCOPE,X,variable(loc(@pythonScopeToString(SCOPE,X)))) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)).
-_statement_scoped(SCOPE,X,variable(loc(@pythonScopeToString(SCOPE,X)))) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changed(if(EXPR,THEN,ELSE),X).
-_statement_scoped(SCOPE,X,variable(loc(@pythonScopeToString(SCOPE,X)))) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
-  _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
-
-%_statement_scoped(SCOPE,X,variable(loc(SCOPE,X))) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)).
-%_statement_scoped(SCOPE,X,variable(loc(SCOPE,X))) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changed(if(EXPR,THEN,ELSE),X).
-%_statement_scoped(SCOPE,X,variable(loc(SCOPE,X))) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
-%  _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
-
-
-_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)), _statement_scoped(SCOPE,X,XS).
+_statement_latest(SCOPE,X,variable(loc(@pythonScopeToString(SCOPE,X)))) :- _statement_changes(SCOPE,X), _statement_querySSA(LBL,PRG,SCOPE,(assign(_,_);if(_,_,_);statement_python(_))).
 _statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,assign(V,EX)), _statement_context(SCOPE,X,XS), V!=X.
 _statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,assert(E)), _statement_context(SCOPE,X,XS).
 _statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,noop), _statement_context(SCOPE,X,XS).
 _statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_latest((r,SCOPE),X,XS).
 %_statement_context((r,SCOPE),X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_latest((r,SCOPE),X,XS).
-_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changed(STMT,X), _statement_scoped(SCOPE,X,XS).
-_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_context(SCOPE,X,XS), not _statement_changed(if(EXPR,THEN,ELSE),X).
-_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_pythonVarsResult(PRG,SCOPE,valid(X)), _statement_scoped(SCOPE,X,XS).
-_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_context(SCOPE,X,XS), #false : _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
+_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_context(SCOPE,X,XS), not _statement_changes(SCOPE,X).
+_statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_context(SCOPE,X,XS), not _statement_changes(SCOPE,X).
 
 
 
@@ -109,8 +118,8 @@ _statement_latest(SCOPE,X,XS) :- _statement_querySSA(LBL,PRG,SCOPE,statement_pyt
 
 _statement_variableName(X) :- _statement_context(SCOPE,X,XS).
 _statement_pythonName(X) :- _statement_variableName(X), true=@pythonIsString(X).
-_statement_indexedVar(SCOPE,IDX,X) :- _statement_context(SCOPE,X,XS), _statement_pythonName(X), IDX=#count { Y: _statement_context(SCOPE,Y,YS), _statement_pythonName(Y), Y<X }.
-_statement_countVars(SCOPE,N) :- _statement_querySSA(LBL,PRG,SCOPE,STMT), N=#count { X: _statement_context(SCOPE,X,XS), _statement_pythonName(X) }.
+_statement_indexedVar(SCOPE,IDX,X) :- _statement_pythonInputVar(SCOPE,X), _statement_context(SCOPE,X,XS), _statement_pythonName(X), IDX=#count { Y: _statement_pythonInputVar(SCOPE,Y), _statement_context(SCOPE,Y,YS), _statement_pythonName(Y), Y<X }.
+_statement_countVars(SCOPE,N) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), N=#count { X: _statement_pythonInputVar(SCOPE,X), _statement_context(SCOPE,X,XS), _statement_pythonName(X) }.
 
 _statement_pythonInputMapAux(SCOPE,N,()) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_countVars(SCOPE,N).
 _statement_pythonInputMapAux(SCOPE,IDX,((val(string,Y),YS),VARS)) :- _statement_pythonInputMapAux(SCOPE,IDX+1,VARS), _statement_indexedVar(SCOPE,IDX,Y), _statement_context(SCOPE,Y,YS).
@@ -126,7 +135,7 @@ _statement_pythonInputMap(SCOPE,VARS) :- _statement_pythonInputMapAux(SCOPE,0,VA
 %%% SSA output
 _statement_definedLatest(SCOPE,X) :- _statement_latest(SCOPE,X,XE).
 _statement_introduce(LBL,XS,XI) :- _statement_querySSA(LBL,PRG,SCOPE,STMT), STMT=if(C,THEN,ELSE), _expression_contextualized(SCOPE,C,COND), _statement_latest((t,SCOPE),X,XT), _statement_latest((e,SCOPE),X,XE), _statement_latest(SCOPE,X,variable(XS)),
-XI=operation(ite,(COND,(XT,(XE,())))), _statement_changed(STMT,X).
+XI=operation(ite,(COND,(XT,(XE,())))), _statement_changes(SCOPE,X).
 _statement_introduce(LBL,XS,XI) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,THEN,ELSE)), _expression_contextualized(SCOPE,C,COND), _statement_latest((t,SCOPE),X,XT), not _statement_definedLatest((e,SCOPE),X), _statement_latest(SCOPE,X,variable(XS)), XI=operation(ite,(COND,(XT,(val(none,none),())))).
 _statement_introduce(LBL,XS,XI) :- _statement_querySSA(LBL,PRG,SCOPE,if(C,THEN,ELSE)), _expression_contextualized(SCOPE,C,COND), _statement_latest((e,SCOPE),X,XE), not _statement_definedLatest((t,SCOPE),X), _statement_latest(SCOPE,X,variable(XS)),
 XI=operation(ite,(COND,(val(none,none),(XE,())))).
@@ -138,7 +147,7 @@ _statement_ensure(LBL,ASSR) :- _statement_querySSA(LBL,PRG,SCOPE,assert(E)),
 
 
 _statement_introduce(LBL,XS,operation(pythonExtract(CODE,X),VARS)) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
-  _statement_pythonVarsResult(PRG,SCOPE,valid(X)), _statement_pythonInputMap(SCOPE,VARS),_statement_latest(SCOPE,X,variable(XS)).
+  _statement_changes(SCOPE,X), _statement_pythonInputMap(SCOPE,VARS),_statement_latest(SCOPE,X,variable(XS)).
 _statement_ensure(LBL,ASSR) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
   _statement_pythonInputMap(SCOPE,VARS),
   _statement_condition(SCOPE,ES),

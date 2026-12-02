@@ -12,8 +12,11 @@ _statement_query/3.
 _statement_querySSA/4.
 _statement_expressionQuery/1.
 _statement_expressionWellformed/1.
-_statement_changed/2.
+_statement_changes/2.
 _statement_context/3.
+_statement_expressionUses/2.
+_statement_liveIn/2.
+_statement_liveOut/2.
 _statement_variableName/1.
 _statement_pythonName/1.
 _statement_condition/2.
@@ -26,8 +29,8 @@ _statement_introduce/3.
 _statement_latest/3.
 _statement_pythonInputMap/2.
 _statement_pythonInputMapAux/3.
+_statement_pythonInputVar/2.
 _statement_pythonVarsResult/3.
-_statement_scoped/3.
 _expression(defaultArgs,E).
 _expression_context/4.
 _expression_contextualized/3.
