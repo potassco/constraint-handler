@@ -3,12 +3,9 @@ propagator_variable_declare(X,open,LBL) :- _passed(propagator,LBL,variable_decla
 
 _bool_evaluate(C,LBL) :- _passed(propagator,LBL,variable_domain(X,D,C)).
 1 { propagator_variable_domain(X,D,DOMAIN_LBL) :
-        _passed(propagator,DOMAIN_LBL,variable_domain(X,D,C));
-    _variable_emptyDomain(X)
+        _passed(propagator,DOMAIN_LBL,variable_domain(X,D,C)), _bool_evaluated(C,val(bool,true));
+    _variable_emptyDomain(X) : _variable_maybeEmptyDomain(X)
 } 1 :- propagator_variable_declare(X,fromFacts,LBL).
-
-:- propagator_variable_domain(X,D,DOMAIN_LBL),
-    #false : _passed(propagator,DOMAIN_LBL,variable_domain(X,D,C)), _bool_evaluated(C,val(bool,true)).
 
 :- _variable_emptyDomain(X),
     _passed(propagator,_,variable_domain(X,_,C)),

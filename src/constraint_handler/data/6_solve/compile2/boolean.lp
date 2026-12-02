@@ -210,12 +210,6 @@ _bool_has_bad_or_none(ExprList) :-
     not _se_value(operation(OP, ExprList), bad).
 
 :-
-    _expression(compile2, operation(OP, ExprList)),
-    _bool_has_bad_or_none(ExprList),
-    OP = (lxor;leqv),
-    not _se_value(operation(OP, ExprList), bad).
-
-:-
     _expression(compile2,operation(lxor, ExprList)),
     not _bool_has_bad_or_none(ExprList),
     N = #count { Idx : _se_value(Arg, val(bool,true)), _expression_operationIndex(compile2, operation(lxor, ExprList), Idx, Arg) }, N \ 2 = 1,

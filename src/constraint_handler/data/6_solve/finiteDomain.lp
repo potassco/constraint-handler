@@ -28,7 +28,7 @@ _passed(ground,LBL,ensure(operation(neq,(variable(X),(E,()))))) :- _finiteDomain
 *%
 
 _variable_maybeEmptyDomain(X) :-
-   ch_core(variable_declare(X,fromFacts,COND),LBL), #false : ch_core(variable_domain(X,E,val(bool,true)),LBL2).
+   ch_solve(variable_declare(X,fromFacts,COND),LBL), #false : ch_solve(variable_domain(X,E,val(bool,true)),LBL2).
 
 1 { _se_value(variable(X),V) : _passed((compile;ground),LBL1,variable_domain(X,E,C)), _se_value(C,val(bool,true)), _se_value(E,V);
    _variable_emptyDomain(X) : _variable_maybeEmptyDomain(X)
