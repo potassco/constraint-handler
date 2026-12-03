@@ -149,6 +149,19 @@ def pythonEvalExpr(clExpr, clArgs, clId):
 
 
 @cache
+def pythonStatementInputVariables(clCode):
+    try:
+        pCode = myClorm.cltopy(clCode, str)
+        return sorted(myClorm.pytocl(name) for name in python_analysis.analyze_python_statement_inputs(pCode))
+    except myClorm.FailedInstantiationExn as exn:
+        kind = warning.Statement(warning.StatementWarning.syntaxError)
+        return myClorm.pytocl(warning.Error(kind, str(exn)))
+    except Exception as exn:
+        kind = warning.Statement(warning.StatementWarning.pythonError)
+        return myClorm.pytocl(warning.Error(kind, repr(exn)))
+
+
+@cache
 def pythonStatementVariables(clCode, clInTypes, clId):
     try:
         pCode = myClorm.cltopy(clCode, str)
@@ -164,6 +177,10 @@ def pythonStatementVariables(clCode, clInTypes, clId):
         analysis = python_analysis.analyze_python_statement_types(pCode, globals, pyInputs)
         for x, ts in analysis.name_types.items():
             results.append(internal.Valid(x))
+        for witness, reason in analysis.unsupported_events:
+            if reason == "syntax error":
+                kind = warning.Statement(warning.StatementWarning.syntaxError)
+                results.append(warning.Error(kind, (witness, reason)))
         return sorted([myClorm.pytocl(result) for result in results])
     except myClorm.FailedInstantiationExn as exn:
         kind = warning.Statement(warning.StatementWarning.syntaxError)

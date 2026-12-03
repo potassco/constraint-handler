@@ -201,6 +201,79 @@ class StatementAnalysisResult:
     unsupported_events: tuple[tuple[str | None, str], ...] = ()
 
 
+class _StatementInputAnalyzer(ast.NodeVisitor):
+    """Collect names that may be loaded before local assignment."""
+
+    def __init__(self) -> None:
+        self.input_names: set[str] = set()
+        self.assigned_names: set[str] = set()
+
+    def _visit_branch(self, statements: list[ast.stmt], assigned_before: set[str]) -> set[str]:
+        self.assigned_names = assigned_before.copy()
+        for statement in statements:
+            self.visit(statement)
+        return self.assigned_names.copy()
+
+    def _bind_target(self, target: ast.expr) -> None:
+        match target:
+            case ast.Name(id=name):
+                self.assigned_names.add(name)
+            case ast.Starred(value=value):
+                self._bind_target(value)
+            case ast.Tuple(elts=elts) | ast.List(elts=elts):
+                for element in elts:
+                    self._bind_target(element)
+
+    def visit_Name(self, node: ast.Name) -> None:
+        if isinstance(node.ctx, ast.Load) and node.id not in self.assigned_names:
+            self.input_names.add(node.id)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        self.visit(node.value)
+        for target in node.targets:
+            self.visit(target)
+            self._bind_target(target)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        self.visit(node.annotation)
+        if node.value is not None:
+            self.visit(node.value)
+        self.visit(node.target)
+        self._bind_target(node.target)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if isinstance(node.target, ast.Name):
+            if node.target.id not in self.assigned_names:
+                self.input_names.add(node.target.id)
+        else:
+            self.visit(node.target)
+        self.visit(node.value)
+        self._bind_target(node.target)
+
+    def visit_If(self, node: ast.If) -> None:
+        self.visit(node.test)
+        assigned_before = self.assigned_names.copy()
+        body_assigned = self._visit_branch(node.body, assigned_before)
+        else_assigned = self._visit_branch(node.orelse, assigned_before) if node.orelse else assigned_before
+        self.assigned_names = body_assigned & else_assigned
+
+    def visit_While(self, node: ast.While) -> None:
+        self.visit(node.test)
+        assigned_before = self.assigned_names.copy()
+        body_assigned = self._visit_branch(node.body, assigned_before)
+        else_assigned = self._visit_branch(node.orelse, assigned_before) if node.orelse else assigned_before
+        self.assigned_names = assigned_before & body_assigned & else_assigned
+
+    def visit_For(self, node: ast.For) -> None:
+        self.visit(node.iter)
+        assigned_before = self.assigned_names.copy()
+        self.assigned_names = assigned_before.copy()
+        self._bind_target(node.target)
+        body_assigned = self._visit_branch(node.body, self.assigned_names)
+        else_assigned = self._visit_branch(node.orelse, assigned_before) if node.orelse else assigned_before
+        self.assigned_names = assigned_before & body_assigned & else_assigned
+
+
 class _StatementAnalyzer(ast.NodeVisitor):
     """Collect names and inferred types with conservative statement analysis."""
 
@@ -575,6 +648,18 @@ class _StatementAnalyzer(ast.NodeVisitor):
         body_env = self._visit_branch(node.body, entry_env)
         else_env = self._visit_branch(node.orelse, entry_env)
         self._env = self._merge_envs(entry_env, body_env, else_env)
+
+
+def analyze_python_statement_inputs(snippet: str) -> frozenset[str]:
+    """Return names that may be loaded before the snippet assigns them."""
+    try:
+        tree = ast.parse(snippet, mode="exec")
+    except SyntaxError:
+        return frozenset()
+
+    analyzer = _StatementInputAnalyzer()
+    analyzer.visit(tree)
+    return frozenset(analyzer.input_names)
 
 
 def analyze_python_statement_types(
