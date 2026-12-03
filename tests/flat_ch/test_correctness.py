@@ -82,6 +82,7 @@ flat_ch_currently_not_working_tests = {
     "expression/python_bad_result",
     "expression/python_extract/basic",
     "expression/python_extract/tuple_containing_bad",
+    "expression/python_extract/zero_dependency_check_mode",
     "error/recovery",
     "error/recovery_bool",
     "error/recovery_conditionals",

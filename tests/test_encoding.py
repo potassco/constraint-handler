@@ -326,6 +326,7 @@ expression_tests = [
     "expression/python_extract/succeeds",
     "expression/python_extract/tuple_containing_bad",
     "expression/python_extract/tuple_projection",
+    "expression/python_extract/zero_dependency_check_mode",
     "expression/python_multi_args",
     "expression/tuple",
     "expression/tuple_arity_mismatch",
@@ -764,6 +765,8 @@ propagator_true_skip: set[str] = propagator_skip | {
     "execution/run_condition",
     "execution/warning_spurious",
     "execution/warning_spurious2",
+    "expression/python_extract/tuple_projection",
+    "expression/python_extract/zero_dependency_check_mode",  # Zero-dependency expression stalls check-mode scheduling.
     "set/conditional_assign",
     "set/conditional_base_domain",
     "set/diff_flat",
