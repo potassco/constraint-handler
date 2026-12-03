@@ -90,6 +90,8 @@ flat_ch_currently_not_working_tests = {
     "execution/python_augassign_types",
     "execution/python_integrity",
     "execution/python_syntax_error",
+    "execution/python_syntax_error_branch_else",
+    "execution/python_syntax_error_outputs_bad",
     "execution/warning_spurious",
     "execution/warning_spurious2",
     "expression/alternative_syntax/core",

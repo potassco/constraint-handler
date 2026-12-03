@@ -54,6 +54,7 @@ _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)), 
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_changes(((l; r),SCOPE),X).
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changes(((t; e),SCOPE),X).
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_liveOut(SCOPE,X), _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_liveOut(SCOPE,X), _statement_pythonVarsResult(PRG,SCOPE,error(KIND,MSG)).
 
 
 %%%%% statement_context
@@ -147,14 +148,17 @@ _statement_ensure(LBL,ASSR) :- _statement_querySSA(LBL,PRG,SCOPE,assert(E)),
 
 
 _statement_introduce(LBL,XS,operation(pythonExtract(CODE,X),VARS)) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
-  _statement_changes(SCOPE,X), _statement_pythonInputMap(SCOPE,VARS),_statement_latest(SCOPE,X,variable(XS)).
+  _statement_changes(SCOPE,X), _statement_pythonInputMap(SCOPE,VARS), _statement_pythonVarsResult(PRG,SCOPE,valid(X)),
+  _statement_latest(SCOPE,X,variable(XS)).
+_statement_introduce(LBL,XS,bad) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
+  _statement_changes(SCOPE,X), _statement_pythonVarsResult(PRG,SCOPE,error(KIND,MSG)),
+  _statement_latest(SCOPE,X,variable(XS)).
 _statement_ensure(LBL,ASSR) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)),
   _statement_pythonInputMap(SCOPE,VARS),
   _statement_condition(SCOPE,ES),
   SUCCEEDS=operation(pythonExtract(CODE,"__succeeds"),VARS),
   ASSR=operation(limp,(operation(conj,ES),(SUCCEEDS,()))).
 
-%%% TODO: add bad / error handling
 _execution_ou_proj(PRG,X) :- _statement_latest((PRG,()),X,EX).
 
 _statement_introduce(LBL,EX,V) :- _execution_outputVar(LBL,PRG,X,EX), _statement_latest((PRG,()),X,V).

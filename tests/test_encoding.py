@@ -298,6 +298,7 @@ execution_tests = [
     "execution/python_overwritten_dead_input",
     "execution/python_set_empty_equality",
     "execution/python_syntax_error",
+    "execution/python_syntax_error_branch_else",
     "execution/python_syntax_error_outputs_bad",
     "execution/python_syntax_error_return",
     "execution/python_syntax_error_through",
