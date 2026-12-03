@@ -2,6 +2,8 @@
 
 ## Ongoing
 
+- avoid introducing asp variables for statement_python variables that are not
+  exported
 - attempt not to ground `_variable_emptyDomain` when it can obviously be
   skipped
 
