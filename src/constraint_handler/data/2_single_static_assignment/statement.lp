@@ -49,8 +49,8 @@ _statement_liveIn(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python
 
 
 %%%%% statement_changes
-% Variables assigned within this scope or its descendants; Python assignments count only when live out.
-_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)).
+% Variables assigned in this subtree whose values are needed after it.
+_statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,assign(X,EX)), _statement_liveOut(SCOPE,X).
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,seq2(STM1,STM2)), _statement_changes(((l; r),SCOPE),X).
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,if(EXPR,THEN,ELSE)), _statement_changes(((t; e),SCOPE),X).
 _statement_changes(SCOPE,X) :- _statement_querySSA(LBL,PRG,SCOPE,statement_python(CODE)), _statement_liveOut(SCOPE,X), _statement_pythonVarsResult(PRG,SCOPE,valid(X)).
