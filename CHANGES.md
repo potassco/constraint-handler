@@ -4,7 +4,8 @@
 
 ## v0.0.13
 
-- - Remove `variable_typed/2`.
+- Add boilerplate helpers for the various reasoning modes
+- - Remove `variable_typed/2`
 - Add `type` as a kind of value, e.g. `val(type,int)`, and introduce the
   `type_get` operator
 - avoid introducing asp variables for statement_python variables that are not
