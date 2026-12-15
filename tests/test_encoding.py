@@ -237,7 +237,6 @@ datatype_tests = [
     "datatype/string/order/lt",
     "datatype/string/order/none",
     "datatype/string/order/variable",
-    "datatype/type_get",
 ]
 
 default_tests = [
@@ -430,6 +429,8 @@ type_tests = [
     "type/checking/regression_guards",
     "type/checking/set",
     "type/checking/string_symbol",
+    "type/get/basic",
+    "type/get/mixed",
     "type/multimap/membership",
     "type/multimap/operations",
     "type/python_extract/non_deterministic_python_type_inference",
@@ -601,9 +602,10 @@ compile_xfail: set[str] = {
 
 compile2_skip: set[str] = {
     "core/variable/typed",  # type_get is not implemented in compile2
-    "datatype/type_get",  # type_get is not implemented in compile2
     "engine/request_mult",  # mixed engines
     "execution/python_integrity",  # non static input
+    "type/get/basic",  # type_get is not implemented in compile2
+    "type/get/mixed",  # type_get is not implemented in compile2
     "variable/dynamic_type",  # non static input
 }
 compile2_xfail: set[str] = (

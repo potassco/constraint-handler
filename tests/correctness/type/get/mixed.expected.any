@@ -1,0 +1,4 @@
+value(outcome,(val(type,int),val(bool,true)))
+value(outcome,(val(type,string),val(bool,false)))
+value(outcome,(val(type,set),val(bool,false)))
+value(outcome,(val(type,none),val(bool,false)))
