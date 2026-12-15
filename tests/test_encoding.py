@@ -600,6 +600,7 @@ compile_xfail: set[str] = {
 }
 
 compile2_skip: set[str] = {
+    "core/variable/typed",  # type_get is not implemented in compile2
     "datatype/type_get",  # type_get is not implemented in compile2
     "engine/request_mult",  # mixed engines
     "execution/python_integrity",  # non static input
@@ -708,7 +709,6 @@ propagator_xfail: set[str] = (
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets_alternative_sources",
         "core/variable/defined",
-        "core/variable/typed",
         "core/reasoning_modes_sets",  # new modes
         "core/reasoning_modes",  # new modes
         "datatype/bool/conj_disj_mixed",
