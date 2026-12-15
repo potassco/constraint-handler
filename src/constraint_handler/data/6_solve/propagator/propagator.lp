@@ -51,6 +51,7 @@ propagator_multimap_declare(X,LBL) :- _passed(propagator,LBL,variable_declare(X,
 propagator_share_value(E,LBL) :- _passed(propagator,LBL,share_value(E)).
 
 %{ _propagator_variable_defined(X) } :- _passed(propagator,LBL,variable_declare(X,D,C)), ch_post(variable_interface(X),LBL2), _bool_evaluated(C,val(bool,true)).
+#defined _propagator_variable_defined/1.
 _variable_defined(X) :- _propagator_variable_defined(X).
 
 propagator_warning_forbid(KIND,LBL) :- _warning_forbid(KIND,LBL).
