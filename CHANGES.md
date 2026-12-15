@@ -2,6 +2,8 @@
 
 ## Ongoing
 
+- Add `type` as a kind of value, e.g. `val(type,int)`, and introduce the
+  `type_get` operator
 - avoid introducing asp variables for statement_python variables that are not
   exported
 - attempt not to ground `_variable_emptyDomain` when it can obviously be

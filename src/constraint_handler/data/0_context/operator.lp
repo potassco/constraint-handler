@@ -87,3 +87,6 @@ operator_declare(set_fold,(function((TSET,(TACC,())),TACC),(set,(TACC,()))),TACC
 %%%%%%%%%%%%%%%%% string
 operator_declare(length,(string,()),int).
 operator_declare(concat,(string,(string,())),string).
+
+%%%%%%%%%%%%%%%%% type
+operator_declare(type_get,(T,()),type) :- _type(T).

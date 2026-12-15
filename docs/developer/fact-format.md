@@ -7,7 +7,7 @@ This page describes the EBNF grammar for the fact format used by the constraint 
 ```ebnf
 <type> ::=
     | "bool" | "float" | "int" | "none" | "string" | "symbol"
-    | "function" | "set" | "multimap"
+    | "function" | "set" | "multimap" | "type"
 
 <term> ::= <int> | <string> | <symbol>
 
@@ -50,6 +50,7 @@ This page describes the EBNF grammar for the fact format used by the constraint 
     | <multimap-operator>
     | <set-operator>
     | <string-operator>
+    | <type-operator>
 
 <eq-operator> ::= "eq" | "neq"
 
@@ -82,6 +83,8 @@ This page describes the EBNF grammar for the fact format used by the constraint 
     | "set_isin" | "set_notin" | "cardinality" | "set_fold"
 
 <string-operator> ::= <eq-operator> | "concat" | "length"
+
+<type-operator> ::= <eq-operator> | "type_get"
 
 <lambda-expr> ::= "lambda" "(" <term-list> "," <expression> ")"
 

@@ -5,7 +5,7 @@
 
 <type> ::=
 ~\alt `bool' | `float' | `int' | `none' | `string' | `symbol'
-\alt `function' | `set' | `multimap'
+\alt `function' | `set' | `multimap' | `type'
 
 <term> ::= <int> | <string> | <symbol>
 
@@ -51,6 +51,7 @@
 \alt <multimap-operator>
 \alt <set-operator>
 \alt <string-operator>
+\alt <type-operator>
 
 <eq-operator> ::= `eq' | `neq'
 
@@ -83,6 +84,8 @@
 \alt `set_isin' | `set_notin' | `cardinality' | `set_fold'
 
 <string-operator> ::= <eq-operator> | `concat' | `length'
+
+<type-operator> ::= <eq-operator> | `type_get'
 
 <lambda-expr> ::= `lambda' `(' <term-list> `,' <expression> `)'
 

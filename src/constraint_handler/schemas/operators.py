@@ -6,6 +6,7 @@ import constraint_handler.utils.common as common
 
 ComparisonOperator = common.PPEnum("ComparisonOperator", ["eq", "neq", "max", "min"])
 StringOperator = common.PPEnum("StringOperator", ["concat", "length"])
+TypeOperator = common.PPEnum("TypeOperator", ["type_get"])
 
 
 class ConditionalOperator(Enum):

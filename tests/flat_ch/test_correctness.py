@@ -74,6 +74,7 @@ flat_ch_currently_not_working_tests = {
     "datatype/string/order/lt",
     "datatype/string/order/none",
     "datatype/string/order/variable",
+    "datatype/type_get",  # type_get is not implemented in Flat CH
     "core/conj_bad_none_recovery",
     "core/conditional_assign",
     "core/reasoning_modes",

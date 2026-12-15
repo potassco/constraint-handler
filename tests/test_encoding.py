@@ -237,6 +237,7 @@ datatype_tests = [
     "datatype/string/order/lt",
     "datatype/string/order/none",
     "datatype/string/order/variable",
+    "datatype/type_get",
 ]
 
 default_tests = [
@@ -599,6 +600,7 @@ compile_xfail: set[str] = {
 }
 
 compile2_skip: set[str] = {
+    "datatype/type_get",  # type_get is not implemented in compile2
     "engine/request_mult",  # mixed engines
     "execution/python_integrity",  # non static input
     "variable/dynamic_type",  # non static input

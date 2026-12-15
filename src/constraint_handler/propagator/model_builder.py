@@ -9,6 +9,7 @@ from constraint_handler import evaluator, multimap
 from constraint_handler.propagator.PropagatorConstants import OTHER_ENGINE_VAR_NAME, ValueStatus
 from constraint_handler.propagator.PropagatorVariables import BoolEvaluateVariable, EvaluateVariable, VariableType
 from constraint_handler.schemas import expression, result, warning
+from constraint_handler.schemas.type_ import BaseType
 
 
 class ModelBuilder:
@@ -85,7 +86,7 @@ class ModelBuilder:
             value: Evaluated value to export.
         """
         assert value is not ValueStatus.NOT_SET, f"Variable {symbol} has no value set in on_model!"
-        if isinstance(value, expression.constant | expression.Bad | tuple):
+        if isinstance(value, expression.constant | expression.Bad | BaseType | tuple):
             reduced_value, errors = evaluator.reducedExpr(value)
             self.add_warnings(warning.Warning(kind, (), msg) for kind, msg in errors)
             self.atoms.add(result.Value(symbol, reduced_value))
