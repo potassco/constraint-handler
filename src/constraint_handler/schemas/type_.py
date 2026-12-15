@@ -5,7 +5,7 @@ import constraint_handler.utils.common as common
 import constraint_handler.utils.python_type_model as analysis
 
 BaseType = common.PPEnum(
-    "BaseType", ["int", "float", "string", "symbol", "bool", "none", "function", "multimap", "set"]
+    "BaseType", ["int", "float", "string", "symbol", "bool", "none", "function", "multimap", "set", "type"]
 )
 
 OtherType = common.PPEnum("OtherType", ["bot", "top"])
@@ -62,7 +62,7 @@ def py_type(t: analysis.TypeInfo):
             return analysis.Scalar.NONE
         case BaseType.function:
             return analysis.FunctionType(None, analysis.UnknownType)
-        case OtherType.top:
+        case BaseType.type | OtherType.top:
             return analysis.UnknownType
         case OtherType.bot:
             return None

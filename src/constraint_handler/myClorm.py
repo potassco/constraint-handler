@@ -294,7 +294,10 @@ def _match_cltopy(symbol, target):
     if not isinstance(target_class, type):
         return _NO_MATCH
     if target_class not in (list, ImmutableList, set, frozenset, tuple):
-        custom_value = _resolve_custom_converter(target, "cltopy", symbol)
+        try:
+            custom_value = _resolve_custom_converter(target, "cltopy", symbol)
+        except FailedInstantiationExn:
+            return _NO_MATCH
         if custom_value is not _NO_CUSTOM_CONVERTER:
             return custom_value, None
     if issubclass(target_class, clingo.Symbol):

@@ -107,8 +107,10 @@ def get_baseType(v):
         return BaseType.bool
     elif isinstance(v, int):
         return BaseType.int
-    elif isinstance(v, frozenset):
+    elif isinstance(v, (set, frozenset)):
         return BaseType.set
+    elif isinstance(v, BaseType):
+        return BaseType.type
     elif isinstance(v, multimap.Multimap):
         return BaseType.multimap
     elif isinstance(v, clingo.Symbol):
@@ -120,18 +122,8 @@ def get_baseType(v):
 
 
 def reducedExprAux(v):
-    if isinstance(v, float):
-        return expression.Val(BaseType.float, v)
-    elif isinstance(v, str):
-        return expression.Val(BaseType.string, v)
-    elif isinstance(v, bool):
-        return expression.Val(BaseType.bool, v)
-    elif isinstance(v, int):
-        return expression.Val(BaseType.int, v)
-    elif isinstance(v, clingo.Symbol):
-        return expression.Val(BaseType.symbol, v)
-    elif isinstance(v, type(None)):
-        return expression.Val(BaseType.none, None)
+    if isinstance(v, expression.constant | BaseType):
+        return expression.Val(get_baseType(v), v)
     elif isinstance(v, frozenset) or isinstance(v, set):
         return frozenset({reducedExprAux(x) for x in v})
     elif isinstance(v, dict):
@@ -248,6 +240,11 @@ def operator(o, args: tuple, globals_id, locals_env):
             return string.evaluate_operator(o, args)
         case operators.ConditionalOperator():
             return conditional.evaluate_operator(o, args)
+        case operators.TypeOperator.type_get if len(args) == 1:
+            try:
+                return result.EvalResult(get_baseType(args[0]), NO_ERRORS)
+            except NotImplementedError:
+                return result.EvalResult(expression.Bad.bad, NO_ERRORS)
         case _:
             if callable(o):
                 return result.EvalResult(o(*args), NO_ERRORS)
@@ -284,7 +281,7 @@ def expr(expr_, globals_id, locals_env):
             except Exception as exn:
                 kind = warning.Expression(warning.ExpressionWarning.pythonError)
                 return result.EvalResult(expression.Bad.bad, ((kind, repr(exn)),))
-        case expression.Val(type_, val):
+        case expression.Val(value=val):
             return result.EvalResult(val, NO_ERRORS)
         case expression.Lambda(vars, body):
             nsymbols = {x: v for x, v in locals_env.items() if x not in vars}
@@ -381,10 +378,7 @@ def beta_reduction(symbols, expr):
             args = myClorm.ImmutableList([beta_reduction(symbols, e) for e in eargs])
             return expression.Operation(o, args)
         case expression.Variable(a):
-            if a in symbols:
-                return symbols[a]
-            else:
-                return expr
+            return symbols.get(a, expr)
         case expression.Val(type_, val):
             return expr
         case expression.Lambda(vars, body):

@@ -90,6 +90,7 @@ m6_datatype = [
     "6_solve/compile/multimap",
     "6_solve/compile/set",
     "6_solve/compile/string",
+    "6_solve/compile/type",
 ]
 
 m6_compile = [
@@ -298,7 +299,7 @@ def find_values(model: clingo.Model):
     return myClorm.findInModel(model, result.ResultAtom)
 
 
-def find_python_values(model: clingo.Model) -> typing.Mapping[expression.constant, expression.constant]:
+def find_python_values(model: clingo.Model) -> typing.Mapping[expression.constant, expression.constant | BaseType]:
     """Map variable names directly to native scalars; collection conversion is not implemented."""
     values = {}
     for symbol, record in find_values(model).items():

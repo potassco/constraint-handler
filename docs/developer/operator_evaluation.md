@@ -10,6 +10,7 @@ The Python implementation separates expression evaluation from the semantics of 
 | --- | --- |
 | `ComparisonOperator` | `eq`, `neq`, `max`, `min` |
 | `StringOperator` | `concat`, `length` |
+| `TypeOperator` | `type_get` |
 | `ConditionalOperator` | `if`, `ite`, `getOrElse`, `hasValue` |
 | `ArithmeticOperator` | Arithmetic, conversion, and ordering operators |
 | `LogicOperator` | Boolean operators |
@@ -29,9 +30,10 @@ The operator semantics are implemented by category:
 | `constraint_handler.arithmetic` | `ArithmeticOperator` |
 | `constraint_handler.comparison` | `ComparisonOperator` |
 | `constraint_handler.conditional` | `ConditionalOperator` |
+| `constraint_handler.evaluator` | `TypeOperator` |
 | `constraint_handler.logic` | `LogicOperator` |
 | `constraint_handler.multimap` | `MultimapOperator` |
 | `constraint_handler.set` | `SetOperator` |
 | `constraint_handler.string` | `StringOperator` |
 
-Each semantic module exposes `evaluate_operator(operator, args)` and returns an `atom.EvalResult`. New built-in operators should be added to their category in `schemas.operators`, implemented in the corresponding semantic module, and dispatched from `evaluator.operator()`.
+`evaluator.operator()` dispatches each category to its implementation and returns a `result.EvalResult`.

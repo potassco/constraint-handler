@@ -38,6 +38,7 @@ Operator = (
     | operators.MultimapOperator
     | operators.SetOperator
     | operators.ConditionalOperator
+    | operators.TypeOperator
     | Python
     | PythonExtract
 )
@@ -49,7 +50,16 @@ constant = bool | float | int | str | types.NoneType | clingo.Symbol
 @dataclass(frozen=True, slots=True)
 class Val:
     type_: type_m.BaseType | clingo.Symbol
-    value: constant
+    value: constant | type_m.BaseType
+
+    @classmethod
+    def cltopy(cls, symbol, target_args=()):
+        if symbol.type != clingo.SymbolType.Function or symbol.name != "val" or len(symbol.arguments) != 2:
+            raise myClorm.FailedInstantiationExn(f"'{symbol}' is not a val/2 term")
+        tag, payload = symbol.arguments
+        type_ = myClorm.cltopy(tag, type_m.BaseType | clingo.Symbol)
+        value_type = type_m.BaseType if type_ == type_m.BaseType.type else constant
+        return cls(type_, myClorm.cltopy(payload, value_type))
 
     def __repr__(self):
         return f"Val({str(self.type_)},{str(self.value)})"

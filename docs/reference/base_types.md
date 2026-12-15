@@ -345,3 +345,21 @@ value(name, val(symbol, state(idle)))
     ```
 
     This would assign `true` to `is_critical`.
+
+## Type
+
+A type value names a datatype. Write it as `val(type,Name)`, for example `val(type,int)` or `val(type,set)`.
+
+`type_get` takes one expression and returns the datatype of its evaluated value. It returns `val(type,none)` for `val(none,none)`, `val(type,type)` for a type value, and `bad` for a `bad` operand.
+
+```prolog
+variable_define(x,val(int,42)).
+variable_define(x_type,operation(type_get,(variable(x),()))).
+```
+
+The result is `value(x_type,val(type,int))`.
+
+| Operator | Signature | Description |
+| :--- | :--- | :--- |
+| `type_get` | ($T$) $\to$ [type] | Returns the datatype of the evaluated operand. |
+| `eq`, `neq` | ([type], [type]) $\to$ [bool] | Compares the type names for equality or inequality. |

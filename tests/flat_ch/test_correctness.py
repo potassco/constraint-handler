@@ -74,11 +74,14 @@ flat_ch_currently_not_working_tests = {
     "datatype/string/order/lt",
     "datatype/string/order/none",
     "datatype/string/order/variable",
+    "type/get/basic",  # type_get is not implemented in Flat CH
+    "type/get/mixed",  # type_get is not implemented in Flat CH
     "core/conj_bad_none_recovery",
     "core/conditional_assign",
     "core/reasoning_modes",
     "core/reasoning_modes_with_show",
     "core/set_execution_input_alias",
+    "core/variable/typed",  # type_get is not implemented in Flat CH
     "expression/python_bad_result",
     "expression/python_extract/basic",
     "expression/python_extract/tuple_containing_bad",
