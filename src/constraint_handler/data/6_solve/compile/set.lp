@@ -175,3 +175,7 @@ _direct_explode(V) :- _set_explode_member(L,V).
 _direct_exploded(set(L),ref(set,set(L))) :- _direct_explode(set(L)).
 _set_contains(set(L),V) :- _set_explode_member(L,RV), _direct_exploded(RV,V).
 _direct_imploded(ref(set,set(L)),set(L)) :- _direct_explode(set(L)).
+
+
+%%%%%%%%%%%%%%%%% heuristic trick
+direct_query(operation(eq,(V1,(V2,())))) :- _passed(compile,LBL1,set_assign(X,E1,C1)), _passed(compile,LBL2,set_assign(X,E2,C2)), _se_value(E1,V1), _se_value(E2,V2), V1 <= V2.

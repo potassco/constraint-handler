@@ -789,10 +789,7 @@ propagator_true_skip: set[str] = propagator_skip | {
     "warning/variable/undeclared",
 }
 propagator_true_xfail: set[str] = propagator_xfail | {
-    "core/check",  # Hash/order-sensitive dependency-counter drift.
-    "core/conditional_definitions",  # Hash/order-sensitive dependency-counter drift.
     "core/conditional_domain",
-    "core/ensure",  # Hash/order-sensitive dependency-counter drift.
 }
 
 engine_test_configs: list[tuple[engine.Engine, set[str], set[str]]] = [

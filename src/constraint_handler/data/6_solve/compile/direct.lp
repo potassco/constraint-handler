@@ -4,6 +4,9 @@ direct_query(SE) :- direct_query(operation(OP,ES)), not _direct_lazy(OP), _expre
 direct_query(SE) :- direct_query(E), _expression_tupleIndex(compile,E,IDX,SE).
 _expression(compile,E) :- direct_query(E).
 
+%_se_value(val(T,V),val(T,V)) :- _expression(sugar,val(T,V)).
+%_se_value(val(T,V),val(T,V)) :- _expression(compile,val(T,V)).
+
 _se_value(val(T,V),val(T,V)) :- direct_query(val(T,V)).
 _se_value(ref(T,R),ref(T,R)) :- direct_query(ref(T,R)).
 _python_request(python(S),python(S)) :- direct_query(python(S)).
