@@ -58,11 +58,6 @@ core_tests = [
     "core/optional_absent_string_comparison_evaluation",
     "core/python_set_bool_brave",
     "core/reasoning_modes",
-    "core/reasoning_modes_new_strings",
-    "core/reasoning_modes_new_nested_sets",
-    "core/reasoning_modes_new_deeply_nested_sets",
-    "core/reasoning_modes_new_bool_int",
-    "core/reasoning_modes_new_normal_atoms",
     "core/reasoning_modes_optional_scalar",
     "core/reasoning_modes_sets",
     "core/reasoning_modes_sets_alternative_sources",
@@ -98,6 +93,14 @@ core_meet_tests = [
     "core/meet/integer",
     "core/meet/set",
     "core/meet/string",
+]
+
+core_reasoning_modes_tests = [
+    "core/reasoning_modes/bool_int",
+    "core/reasoning_modes/deeply_nested_sets",
+    "core/reasoning_modes/nested_sets",
+    "core/reasoning_modes/normal_atoms",
+    "core/reasoning_modes/strings",
 ]
 
 datatype_tests = [
@@ -579,7 +582,7 @@ other_tests = [
 
 compile_skip: set[str] = set()
 compile_xfail: set[str] = {
-    "core/reasoning_modes_new_bool_int",
+    "core/reasoning_modes/bool_int",
     "datatype/bool/conj_disj/mixed",
     "datatype/bool/conj_disj/none",
     "datatype/float/mult/recovery",
@@ -614,9 +617,9 @@ compile2_xfail: set[str] = (
     {
         "core/empty_set_execution",
         "core/reasoning_modes",  # multimap
-        "core/reasoning_modes_new_bool_int",
-        "core/reasoning_modes_new_nested_sets",
-        "core/reasoning_modes_new_deeply_nested_sets",
+        "core/reasoning_modes/bool_int",
+        "core/reasoning_modes/nested_sets",
+        "core/reasoning_modes/deeply_nested_sets",
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets",  # new modes
         "core/reasoning_modes_sets_alternative_sources",
@@ -670,7 +673,7 @@ ground_skip: set[str] = {
 ground_xfail: set[str] = (
     {
         "core/reasoning_modes",
-        "core/reasoning_modes_new_bool_int",
+        "core/reasoning_modes/bool_int",
         "core/reasoning_modes_with_show",
         "datatype/bool/conj_disj_mixed",
         "datatype/float/mult/recovery",
@@ -705,11 +708,6 @@ propagator_xfail: set[str] = (
     {
         "core/conditional_declare_definition",
         "core/conditional_declare_set_multiple",
-        "core/reasoning_modes_new_bool_int",
-        "core/reasoning_modes_new_normal_atoms",
-        "core/reasoning_modes_new_nested_sets",
-        "core/reasoning_modes_new_deeply_nested_sets",
-        "core/reasoning_modes_new_strings",
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets_alternative_sources",
         "core/variable/defined",
@@ -749,6 +747,7 @@ propagator_xfail: set[str] = (
     }
     | set(core_join_tests)
     | set(core_meet_tests)
+    | set(core_reasoning_modes_tests)
 )
 
 propagator_true_skip: set[str] = propagator_skip | {
