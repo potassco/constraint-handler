@@ -9,18 +9,15 @@ _expression_safe(EXPR) :- _expression_safeQuery(EXPR), _isTuple(sugar,EXPR), _ex
 
 % TODO: for operations, check that the operator is safe?
 
-%_variable_unsafe((),X) :- _passed(sugar,variable_define(LBL,X,E)), not _expression_safe((),E).
-%_variable_unsafe((),X) :- _passed(sugar,variable_domain(LBL,X,E)), not _expression_safe((),E).
-%_variable_safe(SCOPE,X) :- _variable_query(safe,X), not _variable_unsafe(SCOPE,X).
-%_variable_unsafe(SCOPE,X) :- _passed(sugar,variable_define(X,E)), not _expression_safe((),E).
-
+_safe_always_sourced(X) :- _passed(sugar,LBL,variable_declare(X,SOURCE,val(bool,true))), #false : _empty_condition(X,SOURCE,E).
 _variable_safe(X) :- _variable_query(safe,X),
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_assign(X,E,C));
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_choice(X,E,C));
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_default(X,E,C,P));
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_define(X,E,C));
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_domain(X,E,C));
-  _expression_safe(E;C) : _passed(sugar,LBL,variable_element(X,E,C)).
+  _safe_always_sourced(X);
+  _expression_safe(D) : _passed(sugar,LBL,variable_assign(X,E,C)), D=(E;C);
+  _expression_safe(D) : _passed(sugar,LBL,variable_choice(X,E,C)), D=(E;C);
+  _expression_safe(D) : _passed(sugar,LBL,variable_default(X,E,C,P)), D=(E;C);
+  _expression_safe(D) : _passed(sugar,LBL,variable_define(X,E,C)), D=(E;C);
+  _expression_safe(D) : _passed(sugar,LBL,variable_domain(X,E,C)), D=(E;C);
+  _expression_safe(D) : _passed(sugar,LBL,variable_element(X,E,C)), D=(E;C).
 _variable_query(safe,X) :- _variable(sugar,X).
 
 

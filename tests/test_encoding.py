@@ -541,6 +541,7 @@ warning_tests = [
     "warning/syntax",
     "warning/variable/confusing_name",
     "warning/variable/empty_domain",
+    "warning/variable/empty_domain/declare_set",
     "warning/variable/reserved_name",
     "warning/variable/undeclared",
     "warning/variable/undeclared_statement",
