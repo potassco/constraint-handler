@@ -1,0 +1,3 @@
+warning_raised(variable(undeclared),_label_anonymous,(b,set))
+warning_raised(variable(undeclared),_label_anonymous)
+warning_raised(variable(undeclared))

@@ -1,0 +1,2 @@
+bool_evaluated(operation(set_isin,(variable(x),(operation(set_make,(val(bool,true),())),()))),val(bool,false))
+bool_evaluated(operation(set_isin,(variable(x),(operation(set_make,(val(bool,true),())),()))),val(bool,true))
