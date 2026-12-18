@@ -1,0 +1,1 @@
+bool_evaluated(operation(set_isin,(variable(x),(operation(set_make,(val(bool,true),())),()))),bad)

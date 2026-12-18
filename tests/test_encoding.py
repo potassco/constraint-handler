@@ -24,6 +24,7 @@ def run_test(name: str, selected_engine: engine.Engine):
 
 
 core_tests = [
+    "core/bool_evaluate/absent",
     "core/bool_evaluate/basic",
     "core/bool_evaluate/forbidden",
     "core/bool_evaluate/immediate",
