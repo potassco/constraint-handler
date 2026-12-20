@@ -34,17 +34,17 @@ core_tests = [
     "core/boolean_shortcut_optional_presence",
     "core/check",
     "core/conditional_assign",
-    "core/conditional_declare",
-    "core/conditional_declare_definition",
-    "core/conditional_declare_domain",
-    "core/conditional_declare_empty_domain",
-    "core/conditional_declare_inactive_domain",
-    "core/conditional_declare_set",
-    "core/conditional_declare_set_multiple",
-    "core/conditional_define",
-    "core/conditional_define_inactive_bad",
-    "core/conditional_domain",
-    "core/conditional_domain_shared_entry",
+    "core/conditional/declare/basic",
+    "core/conditional/declare/definition",
+    "core/conditional/declare/domain",
+    "core/conditional/declare/empty_domain",
+    "core/conditional/declare/inactive_domain",
+    "core/conditional/declare/set",
+    "core/conditional/declare/set_multiple",
+    "core/conditional/define/basic",
+    "core/conditional/define/inactive_bad",
+    "core/conditional/domain/basic",
+    "core/conditional/domain/shared_entry",
     "core/conditional_definitions",
     "core/conditional_definition_counter_reset",
     "core/conj_bad_none_recovery",
@@ -706,8 +706,8 @@ propagator_skip: set[str] = {
 }
 propagator_xfail: set[str] = (
     {
-        "core/conditional_declare_definition",
-        "core/conditional_declare_set_multiple",
+        "core/conditional/declare/definition",
+        "core/conditional/declare/set_multiple",
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets_alternative_sources",
         "core/variable/defined",
@@ -751,15 +751,15 @@ propagator_xfail: set[str] = (
 )
 
 propagator_true_skip: set[str] = propagator_skip | {
-    "core/conditional_declare",
-    "core/conditional_declare_definition",
-    "core/conditional_declare_domain",
-    "core/conditional_declare_empty_domain",
-    "core/conditional_declare_set",
+    "core/conditional/declare/basic",
+    "core/conditional/declare/definition",
+    "core/conditional/declare/domain",
+    "core/conditional/declare/empty_domain",
+    "core/conditional/declare/set",
     "core/empty_set_execution",
     "core/reasoning_modes",
     "core/reasoning_modes_with_show",
-    "core/conditional_domain",
+    "core/conditional/domain/basic",
     "core/unbound_variable_expressions",
     "core/variable/defined",
     "core/variable/typed",
@@ -790,7 +790,7 @@ propagator_true_skip: set[str] = propagator_skip | {
     "warning/variable/undeclared",
 }
 propagator_true_xfail: set[str] = propagator_xfail | {
-    "core/conditional_domain",
+    "core/conditional/domain/basic",
 }
 
 engine_test_configs: list[tuple[engine.Engine, set[str], set[str]]] = [
