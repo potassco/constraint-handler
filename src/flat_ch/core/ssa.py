@@ -105,9 +105,7 @@ class SSA:
             output_sym = _make_exec_sym(self._execution_name, output_var, "out")
             expr = state.get(_identifier_name(output_var), SSA._none_value())
             if execution.condition == SSA._bool_true_value():
-                outputs.append(
-                    IVariableDeclare(output_sym, declaration_kind=DeclarationKind.DEFINITION)
-                )
+                outputs.append(IVariableDeclare(output_sym, declaration_kind=DeclarationKind.DEFINITION))
                 outputs.append(IVariableDefine(output_sym, expr))
             else:
                 outputs.append(
