@@ -17,6 +17,8 @@ class ExprKind(IntEnum):
     PYTHON_OPERATION = auto()
     BIND = auto()
     PAIR = auto()
+    LAMBDA = auto()
+    LAMBDA_CALL = auto()
 
 
 class StatementKind(IntEnum):
@@ -143,7 +145,21 @@ class IPair:
     kind: ExprKind = ExprKind.PAIR
 
 
-Expression: TypeAlias = IValue | IVariableRef | IOperation | IPythonOperation | IBind | IPair
+@dataclass(frozen=True, slots=True)
+class ILambda:
+    parameters: tuple[str | Symbol, ...]
+    body: Expression
+    kind: ExprKind = ExprKind.LAMBDA
+
+
+@dataclass(frozen=True, slots=True)
+class ILambdaCall:
+    function: ILambda | str | Symbol
+    arguments: tuple[Expression, ...] = ()
+    kind: ExprKind = ExprKind.LAMBDA_CALL
+
+
+Expression: TypeAlias = IValue | IVariableRef | IOperation | IPythonOperation | IBind | IPair | ILambda | ILambdaCall
 
 
 @dataclass(frozen=True, slots=True)
