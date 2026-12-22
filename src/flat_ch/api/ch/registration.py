@@ -273,15 +273,18 @@ class Registration(BaseRegistration):
 
     def _handle_set_declare(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 2:
-            self.reg.update_var(args[1], (), declaration_kind=DeclarationKind.SET)
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_var(var_sym, (), declaration_kind=DeclarationKind.SET)
 
     def _handle_set_base_domain(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 4:
-            self.reg.update_set_base_domain(args[1], self.parse_expression(args[2]), self.parse_expression(args[3]))
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_set_base_domain(var_sym, self.parse_expression(args[2]), self.parse_expression(args[3]))
 
     def _handle_set_assign(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 4:
-            self.reg.update_set_assign(args[1], self.parse_expression(args[2]), self.parse_expression(args[3]))
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_set_assign(var_sym, self.parse_expression(args[2]), self.parse_expression(args[3]))
 
     def parse_expression(self, symbol: clingo.Symbol) -> Expression:
         cached = self._expression_cache.get(symbol)
