@@ -64,7 +64,8 @@ _fch_dynamic_var_def(NAME, EXPR_ID) :- _fch_selected_var_def(NAME, EXPR_ID).
     _fch_domain_var_active(NAME),
     _fch_var_dom(NAME, _, _),
     not _fch_var_def(NAME, _),
-    _fch_var_has_default(NAME).
+    _fch_var_has_default(NAME),
+    not _fch_default_apply(NAME, _, _, _).
 
 _fch_var_has_default(NAME) :- _fch_var_default(NAME, _, _, _).
 
@@ -96,7 +97,8 @@ _fch_dynamic_dom_val(NAME, DOM_EXPR_ID, TYPE, VAL) :-
 % Replaces the unindexed global join to prevent millions of evaluation match checks.
 :- _fch_dynamic_var_def_val(NAME, EXPR_ID, TYPE, VAL),
     _fch_dynamic_dom_val(NAME, EARLIER_EXPR_ID, TYPE, VAL),
-    EARLIER_EXPR_ID < EXPR_ID.
+    EARLIER_EXPR_ID < EXPR_ID,
+    not _fch_default_apply(NAME, EXPR_ID, _, _).
 
 % The value of a declared variable is the value of the expression that we have chosen to define it.
 _fch_dynamic_expr_val(ID, TYPE, VAL) :-

@@ -63,10 +63,17 @@ _fch_set_size(SET_NAME, SIZE) :-
     _fch_set_handle(SET_NAME),
     SIZE = #count{ T, V : _fch_set_member(SET_NAME, T, V) }.
 
+% A set declaration is type metadata; an active definition of none means there is no set value.
+_fch_set_explicit_none_definition(NAME) :-
+    _fch_var_def(NAME, EXPR_ID, COND_EXPR_ID),
+    _fch_dynamic_expr_val(COND_EXPR_ID, _fch_type_bool_id, true),
+    _fch_dynamic_expr_val(EXPR_ID, _fch_type_none_id, none).
+
 % If a variable expression tracks a structural set handle, it directly routes to that set handle.
 _fch_dynamic_expr_val(EID, _fch_type_set_id, SET_NAME) :-
     _fch_expr_var(EID, SET_NAME),
-    _fch_var_active(SET_NAME, set).
+    _fch_var_active(SET_NAME, set),
+    not _fch_set_explicit_none_definition(SET_NAME).
 
 % Operational set expressions return their own structural ID as the tracked set identifier.
 _fch_dynamic_expr_val(OP_ID, _fch_type_set_id, OP_ID) :-

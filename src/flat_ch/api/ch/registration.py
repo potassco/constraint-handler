@@ -19,6 +19,8 @@ from flat_ch.core.domain import (
     IAssignStatement,
     IBind,
     IIfStatement,
+    ILambda,
+    ILambdaCall,
     INoopStatement,
     IOperation,
     IPythonOperation,
@@ -40,6 +42,7 @@ if TYPE_CHECKING:
 
 
 _ASP_TO_TYPE_ENUM = {type_name.lower(): type_enum for type_name, type_enum in Type.__members__.items()}
+_ALTERNATIVE_OPERATOR_NAMES = {operator.asp_name for operator in Operator}
 
 
 class Registration(BaseRegistration):
@@ -69,6 +72,7 @@ class Registration(BaseRegistration):
             UserInput.VALUE.value: self._handle_value,
             UserInput.VARIABLE.value: self._handle_variable,
             UserInput.OPERATION.value: self._handle_operation,
+            "lambda": self._handle_lambda,
             "python": self._handle_python,
         }
 
@@ -273,20 +277,32 @@ class Registration(BaseRegistration):
 
     def _handle_set_declare(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 2:
-            self.reg.update_var(args[1], (), declaration_kind=DeclarationKind.SET)
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_var(var_sym, (), declaration_kind=DeclarationKind.SET)
 
     def _handle_set_base_domain(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 4:
-            self.reg.update_set_base_domain(args[1], self.parse_expression(args[2]), self.parse_expression(args[3]))
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_set_base_domain(var_sym, self.parse_expression(args[2]), self.parse_expression(args[3]))
 
     def _handle_set_assign(self, args: tuple[clingo.Symbol, ...]):
         if len(args) == 4:
-            self.reg.update_set_assign(args[1], self.parse_expression(args[2]), self.parse_expression(args[3]))
+            var_sym = self._lower_variable_symbol(args[1])
+            self.reg.update_set_assign(var_sym, self.parse_expression(args[2]), self.parse_expression(args[3]))
 
     def parse_expression(self, symbol: clingo.Symbol) -> Expression:
         cached = self._expression_cache.get(symbol)
         if cached is not None:
             return cached
+
+        if symbol.type == clingo.SymbolType.Number:
+            expression = IValue(Type.INT, symbol.number)
+            self._expression_cache[symbol] = expression
+            return expression
+        if symbol.type == clingo.SymbolType.String:
+            expression = IValue(Type.STRING, symbol.string)
+            self._expression_cache[symbol] = expression
+            return expression
 
         try:
             term_name = symbol.name
@@ -298,10 +314,26 @@ class Registration(BaseRegistration):
             expression = IValue(Type.FAIL, "bad")
             self._expression_cache[symbol] = expression
             return expression
+        if not args and term_name in {"true", "false"}:
+            expression = IValue(Type.BOOL, term_name == "true")
+            self._expression_cache[symbol] = expression
+            return expression
+        if not args and term_name == "none":
+            expression = IValue(Type.NONE, None)
+            self._expression_cache[symbol] = expression
+            return expression
 
         handler = self._dispatch_expr.get(term_name)
         if handler is not None:
             expression = handler(args)
+            self._expression_cache[symbol] = expression
+            return expression
+
+        if term_name in _ALTERNATIVE_OPERATOR_NAMES:
+            operator = parse_operator(clingo.Function(term_name, []))
+            if not isinstance(operator, Operator):
+                raise ValueError(f"Invalid alternative-syntax operator: {symbol}")
+            expression = IOperation(operator, tuple(self.parse_expression(argument) for argument in args))
             self._expression_cache[symbol] = expression
             return expression
 
@@ -325,6 +357,21 @@ class Registration(BaseRegistration):
     def _handle_operation(self, args: tuple[clingo.Symbol, ...]) -> Expression:
         if len(args) == 2:
             op_sym = args[0]
+            if op_sym.type == clingo.SymbolType.Function and op_sym.name == "lambda":
+                function = self.parse_expression(op_sym)
+                if not isinstance(function, ILambda):
+                    raise ValueError(f"Invalid lambda operator: {op_sym}")
+                actuals = tuple(self.parse_expression(item) for item in self.unnest(args[1]))
+                return ILambdaCall(function, actuals)
+            if (
+                op_sym.type == clingo.SymbolType.Function
+                and op_sym.name == UserInput.VARIABLE.value
+                and len(op_sym.arguments) == 1
+            ):
+                function_name = self._lower_variable_symbol(op_sym.arguments[0])
+                actuals = tuple(self.parse_expression(item) for item in self.unnest(args[1]))
+                return ILambdaCall(function_name, actuals)
+
             python_code = parse_python_operator(op_sym)
             unwound_args = tuple(self.parse_expression(item) for item in self.unnest(args[1]))
 
@@ -335,6 +382,12 @@ class Registration(BaseRegistration):
             operator = parse_operator(op_sym)
             normalized_args = self._normalize_operation_arguments(op_sym, unwound_args)
             return IOperation(operator, normalized_args)
+
+    def _handle_lambda(self, args: tuple[clingo.Symbol, ...]) -> Expression:
+        if len(args) == 2:
+            parameters = tuple(self._lower_variable_symbol(parameter) for parameter in self.unnest(args[0]))
+            return ILambda(parameters, self.parse_expression(args[1]))
+        raise ValueError(f"Invalid lambda expression format: {args}")
 
     def _handle_python(self, args: tuple[clingo.Symbol, ...]) -> Expression:
         if len(args) == 1 and args[0].type == clingo.SymbolType.String:
