@@ -172,10 +172,27 @@ _fch_default_suppressed(NAME, DEFAULT_ID, COND_ID, PRIORITY) :-
     _fch_var_def(CONNECTED, _),
     _fch_default_mode(depends).
 
-_fch_default_apply(NAME, DEFAULT_ID, COND_ID, PRIORITY) :-
+_fch_default_candidate(NAME, DEFAULT_ID, COND_ID, PRIORITY) :-
     _fch_var_default(NAME, DEFAULT_ID, COND_ID, PRIORITY),
 	_fch_var_active(NAME),
+	_fch_dynamic_expr_val(COND_ID, _fch_type_bool_id, true),
 	not _fch_default_suppressed(NAME, DEFAULT_ID, COND_ID, PRIORITY).
+
+_fch_has_higher_default(NAME, PRIORITY) :-
+	_fch_default_candidate(NAME, _, _, PRIORITY),
+	_fch_default_candidate(NAME, _, _, OTHER_PRIORITY),
+	OTHER_PRIORITY > PRIORITY.
+
+_fch_default_top_priority(NAME, PRIORITY) :-
+	_fch_default_candidate(NAME, _, _, PRIORITY),
+	not _fch_has_higher_default(NAME, PRIORITY).
+
+1 { _fch_default_selected(NAME, DEFAULT_ID, COND_ID, PRIORITY) :
+	_fch_default_candidate(NAME, DEFAULT_ID, COND_ID, PRIORITY)
+} 1 :- _fch_default_top_priority(NAME, PRIORITY).
+
+_fch_default_apply(NAME, DEFAULT_ID, COND_ID, PRIORITY) :-
+	_fch_default_selected(NAME, DEFAULT_ID, COND_ID, PRIORITY).
 
 % A variable subject to an applying default is defined by the default expression.
 _fch_selected_var_def(NAME, DEFAULT_ID) :- _fch_default_apply(NAME, DEFAULT_ID, _, _).
