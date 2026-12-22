@@ -76,11 +76,8 @@ flat_ch_currently_not_working_tests = {
     "datatype/string/order/variable",
     "type/get/basic",  # type_get is not implemented in Flat CH
     "type/get/mixed",  # type_get is not implemented in Flat CH
-    "core/conj_bad_none_recovery",
-    "core/conditional_assign",
     "core/reasoning_modes",
     "core/reasoning_modes_with_show",
-    "core/set_execution_input_alias",
     "core/variable/typed",  # type_get is not implemented in Flat CH
     "expression/python_bad_result",
     "expression/python_extract/basic",
@@ -88,9 +85,6 @@ flat_ch_currently_not_working_tests = {
     "expression/python_extract/zero_dependency_check_mode",
     "error/recovery",
     "error/recovery_bool",
-    "error/recovery_conditionals",
-    "error/recovery_ensure",
-    "execution/optional_run",
     "execution/python_augassign_types",
     "execution/python_integrity",
     "execution/python_syntax_error",
@@ -149,8 +143,6 @@ flat_ch_currently_not_working_tests = {
     "unit/boolean_limp_none_bug",
     "unit/boolean_lxor",
     "unit/boolean_lxor_none_bug",
-    "unit/equality_eq",
-    "unit/equality_neq",
     "unit/float_add",
     "unit/float/float_float_div",
     "unit/float/float_geq",
