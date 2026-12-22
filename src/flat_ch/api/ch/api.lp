@@ -92,6 +92,7 @@ _fch_input(set_assign(LABEL, NAME, EXPR, CONDITION)) :- set_assign(NAME, EXPR, C
 #defined optimize_maximizeSum/3.
 #defined optimize_maximizeSum/4.
 #defined optimize_maximizeSum/5.
+_fch_input(optimize_maximizeSum(_fch_label, EXPR, 0, 0, val(bool, true))) :- optimize_maximizeSum(EXPR).
 _fch_input(optimize_maximizeSum(_fch_label, EXPR, ELEMENT, 0, val(bool, true))) :- optimize_maximizeSum(EXPR, ELEMENT).
 _fch_input(optimize_maximizeSum(_fch_label, EXPR, ELEMENT, PRIORITY, val(bool, true))) :- optimize_maximizeSum(EXPR, ELEMENT, PRIORITY).
 _fch_input(optimize_maximizeSum(_fch_label, EXPR, ELEMENT, PRIORITY, CONDITION)) :- optimize_maximizeSum(EXPR, ELEMENT, PRIORITY, CONDITION).
