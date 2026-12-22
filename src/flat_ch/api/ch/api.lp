@@ -341,14 +341,23 @@ value(execution_output(EXEC, VAR), bad) :- value((EXEC, VAR, out), bad).
 #defined warning_ignore/1.
 #defined warning_ignore/2.
 
-_fch_warning_forbid(KIND) :- warning_forbid(KIND).
-_fch_warning_forbid(KIND) :- warning_forbid(_, KIND).
-_fch_warning_ignore(KIND) :- warning_ignore(KIND).
-_fch_warning_ignore(KIND) :- warning_ignore(_, KIND).
+_fch_warning_forbid(KIND, INFO) :- warning_forbid(KIND, INFO).
+_fch_warning_forbid(KIND, INFO) :- warning_forbid(KIND), warning(KIND, INFO, _).
+_fch_warning_ignore(KIND, INFO) :- warning_ignore(KIND, INFO).
+_fch_warning_ignore(KIND, INFO) :- warning_ignore(KIND), warning(KIND, INFO, _).
+_fch_warning_forbid(variable(badValue), ()) :- warning_forbid(variable(badValue)).
+_fch_warning_ignore(variable(badValue), ()) :- warning_ignore(variable(badValue)).
 
 warning(KIND, INFO, MSG) :- _fch_flat(warning(KIND, INFO, MSG)).
 
-warning(variable(badValue), (), NAME) :- value(NAME, bad).
+_fch_default_output(NAME) :-
+	_fch_var_default(_, DEFAULT_ID, _, _),
+	_fch_expr_var(DEFAULT_ID, NAME),
+	NAME=(_EXEC, _VAR, out).
+_fch_default_output(execution_output(EXEC, VAR)) :- _fch_default_output((EXEC, VAR, out)).
+
+warning(variable(badValue), (), NAME) :- value(NAME, bad),
+	not _fch_var_has_default(NAME), not _fch_default_output(NAME).
 
 warning(expression(pythonError), (), (python, EXPR_ID, MESSAGE)) :-
 	_fch_op_python_variadic(EXPR_ID, _),
@@ -357,11 +366,14 @@ warning(expression(pythonError), (), (python, EXPR_ID, MESSAGE)) :-
 warning(variable(emptyDomain), (), NAME) :-
 	_fch_empty_var_domain(NAME).
 
-warning_raised(KIND, INFO) :- warning(KIND, INFO, _), not _fch_warning_ignore(KIND).
+warning_raised(KIND, INFO) :- warning(KIND, INFO, _), not _fch_warning_ignore(KIND, INFO).
 warning_raised(KIND) :- warning_raised(KIND, _).
 warning_raised :- warning_raised(_).
 
-:- warning(KIND, INFO, MSG), _fch_warning_forbid(KIND), not _fch_warning_ignore(KIND).
+:- warning(KIND, INFO, MSG), _fch_warning_forbid(KIND, INFO), not _fch_warning_ignore(KIND, INFO).
+:- value(NAME, bad), _fch_var_has_default(NAME),
+   _fch_warning_forbid(variable(badValue), ()),
+   not _fch_warning_ignore(variable(badValue), ()).
 
 blabla(LABEL, PRIORITY) :-
 	_fch_optimize_label(LABEL, EXPR_ID, PRIORITY, _),
