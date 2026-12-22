@@ -6,6 +6,7 @@ import clingo
 
 from flat_ch.core.domain import (
     CheckConstraint,
+    DeclarationKind,
     ExecutionDeclare,
     ExecutionStatement,
     Expression,
@@ -19,6 +20,7 @@ from flat_ch.core.domain import (
     IPythonOperation,
     IPythonStatement,
     IValue,
+    IVariableDeclare,
     IVariableDefine,
     IVariableRef,
     ProgramInput,
@@ -103,16 +105,20 @@ class SSA:
             output_sym = _make_exec_sym(self._execution_name, output_var, "out")
             expr = state.get(_identifier_name(output_var), SSA._none_value())
             if execution.condition == SSA._bool_true_value():
+                outputs.append(
+                    IVariableDeclare(output_sym, declaration_kind=DeclarationKind.DEFINITION)
+                )
                 outputs.append(IVariableDefine(output_sym, expr))
             else:
-                outputs.append(IVariableDefine(output_sym, expr, execution.condition))
                 outputs.append(
-                    IVariableDefine(
-                        output_sym,
-                        SSA._none_value(),
-                        IOperation(Operator.LNOT, (execution.condition,)),
-                    )
+                    IVariableDeclare(output_sym, execution.condition, declaration_kind=DeclarationKind.DEFINITION)
                 )
+                outputs.append(IVariableDefine(output_sym, expr, execution.condition))
+                inactive_condition = IOperation(Operator.LNOT, (execution.condition,))
+                outputs.append(
+                    IVariableDeclare(output_sym, inactive_condition, declaration_kind=DeclarationKind.DEFINITION)
+                )
+                outputs.append(IVariableDefine(output_sym, SSA._none_value(), inactive_condition))
 
         for key, expr in state.items():
             if key.startswith("_ssa"):
