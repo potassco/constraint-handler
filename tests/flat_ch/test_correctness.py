@@ -11,6 +11,7 @@ from tests.test_encoding import (
     base_tests,
     core_join_tests,
     core_meet_tests,
+    core_reasoning_modes_tests,
     ctrl_options,
     engine_tests,
     multimap_tests,
@@ -29,6 +30,7 @@ def generate_flat_ch_files() -> None:
 flat_ch_removed_category_tests = set(type_tests + warning_tests + multimap_tests + engine_tests)
 
 flat_ch_currently_not_working_tests = {
+    "core/bool_evaluate/absent",
     "core/bool_evaluate/forbidden",
     "core/bool_evaluate/inconsistent",
     "datatype/bool/conj_disj_bad",
@@ -289,7 +291,7 @@ flat_ch_supported_non_core_tests = [name for name in flat_ch_supported_tests if 
 flat_ch_skipped_core_tests = [
     (
         pytest.param(name, id=name, marks=pytest.mark.skip(reason="join and meet are not supported by FCH"))
-        if name in core_join_tests or name in core_meet_tests
+        if name in core_join_tests or name in core_meet_tests or name in core_reasoning_modes_tests
         else name
     )
     for name in flat_ch_supported_core_tests

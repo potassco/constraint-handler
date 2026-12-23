@@ -1,0 +1,2 @@
+warning_raised(expression(zeroDivisionError))
+warning_raised

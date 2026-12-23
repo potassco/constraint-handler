@@ -24,6 +24,7 @@ def run_test(name: str, selected_engine: engine.Engine):
 
 
 core_tests = [
+    "core/bool_evaluate/absent",
     "core/bool_evaluate/basic",
     "core/bool_evaluate/forbidden",
     "core/bool_evaluate/immediate",
@@ -33,17 +34,17 @@ core_tests = [
     "core/boolean_shortcut_optional_presence",
     "core/check",
     "core/conditional_assign",
-    "core/conditional_declare",
-    "core/conditional_declare_definition",
-    "core/conditional_declare_domain",
-    "core/conditional_declare_empty_domain",
-    "core/conditional_declare_inactive_domain",
-    "core/conditional_declare_set",
-    "core/conditional_declare_set_multiple",
-    "core/conditional_define",
-    "core/conditional_define_inactive_bad",
-    "core/conditional_domain",
-    "core/conditional_domain_shared_entry",
+    "core/conditional/declare/basic",
+    "core/conditional/declare/definition",
+    "core/conditional/declare/domain",
+    "core/conditional/declare/empty_domain",
+    "core/conditional/declare/inactive_domain",
+    "core/conditional/declare/set",
+    "core/conditional/declare/set_multiple",
+    "core/conditional/define/basic",
+    "core/conditional/define/inactive_bad",
+    "core/conditional/domain/basic",
+    "core/conditional/domain/shared_entry",
     "core/conditional_definitions",
     "core/conditional_definition_counter_reset",
     "core/conj_bad_none_recovery",
@@ -57,11 +58,6 @@ core_tests = [
     "core/optional_absent_string_comparison_evaluation",
     "core/python_set_bool_brave",
     "core/reasoning_modes",
-    "core/reasoning_modes_new_strings",
-    "core/reasoning_modes_new_nested_sets",
-    "core/reasoning_modes_new_deeply_nested_sets",
-    "core/reasoning_modes_new_bool_int",
-    "core/reasoning_modes_new_normal_atoms",
     "core/reasoning_modes_optional_scalar",
     "core/reasoning_modes_sets",
     "core/reasoning_modes_sets_alternative_sources",
@@ -97,6 +93,14 @@ core_meet_tests = [
     "core/meet/integer",
     "core/meet/set",
     "core/meet/string",
+]
+
+core_reasoning_modes_tests = [
+    "core/reasoning_modes/bool_int",
+    "core/reasoning_modes/deeply_nested_sets",
+    "core/reasoning_modes/nested_sets",
+    "core/reasoning_modes/normal_atoms",
+    "core/reasoning_modes/strings",
 ]
 
 datatype_tests = [
@@ -522,11 +526,11 @@ variable_tests = [
 warning_tests = [
     "warning/bad",
     "warning/bad_interface",
-    "warning/fake_forbid",
-    "warning/forbid_labeled",
-    "warning/forbid_labeled_match",
-    "warning/ignore",
-    "warning/ignore_labeled",
+    "warning/forbid/fake",
+    "warning/forbid/labeled",
+    "warning/forbid/labeled_match",
+    "warning/ignore/basic",
+    "warning/ignore/labeled",
     "warning/mutually_exclusive_declarations",
     "warning/python_extract/statement_error",
     "warning/python_extract/undeclared_variable",
@@ -539,7 +543,8 @@ warning_tests = [
     "warning/statement/structure",
     "warning/syntax",
     "warning/variable/confusing_name",
-    "warning/variable/empty_domain",
+    "warning/variable/empty_domain/basic",
+    "warning/variable/empty_domain/declare_set",
     "warning/variable/reserved_name",
     "warning/variable/undeclared",
     "warning/variable/undeclared_statement",
@@ -577,7 +582,7 @@ other_tests = [
 
 compile_skip: set[str] = set()
 compile_xfail: set[str] = {
-    "core/reasoning_modes_new_bool_int",
+    "core/reasoning_modes/bool_int",
     "datatype/bool/conj_disj/mixed",
     "datatype/bool/conj_disj/none",
     "datatype/float/mult/recovery",
@@ -594,9 +599,9 @@ compile_xfail: set[str] = {
     "type/bool/with_none_unary",
     "unit/tuple_eq",
     "unit/tuple_neq",
-    "warning/forbid_labeled",
-    "warning/forbid_labeled_match",
-    "warning/ignore_labeled",
+    "warning/forbid/labeled",
+    "warning/forbid/labeled_match",
+    "warning/ignore/labeled",
     "warning/variables",
 }
 
@@ -612,9 +617,9 @@ compile2_xfail: set[str] = (
     {
         "core/empty_set_execution",
         "core/reasoning_modes",  # multimap
-        "core/reasoning_modes_new_bool_int",
-        "core/reasoning_modes_new_nested_sets",
-        "core/reasoning_modes_new_deeply_nested_sets",
+        "core/reasoning_modes/bool_int",
+        "core/reasoning_modes/nested_sets",
+        "core/reasoning_modes/deeply_nested_sets",
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets",  # new modes
         "core/reasoning_modes_sets_alternative_sources",
@@ -647,9 +652,9 @@ compile2_xfail: set[str] = (
         "type/multimap/operations",
         "unit/float/float_max",
         "unit/float/float_min",
-        "warning/forbid_labeled",
-        "warning/forbid_labeled_match",
-        "warning/ignore_labeled",
+        "warning/forbid/labeled",
+        "warning/forbid/labeled_match",
+        "warning/ignore/labeled",
         "warning/variables",
     }
     | set(expression_lambda_tests)
@@ -668,7 +673,7 @@ ground_skip: set[str] = {
 ground_xfail: set[str] = (
     {
         "core/reasoning_modes",
-        "core/reasoning_modes_new_bool_int",
+        "core/reasoning_modes/bool_int",
         "core/reasoning_modes_with_show",
         "datatype/bool/conj_disj_mixed",
         "datatype/float/mult/recovery",
@@ -685,9 +690,9 @@ ground_xfail: set[str] = (
         "set/iterations",
         "type/bool/with_none_binary",
         "type/bool/with_none_unary",
-        "warning/forbid_labeled",
-        "warning/forbid_labeled_match",
-        "warning/ignore_labeled",
+        "warning/forbid/labeled",
+        "warning/forbid/labeled_match",
+        "warning/ignore/labeled",
         "warning/variables",
     }
     | set(multimap_tests)
@@ -701,13 +706,8 @@ propagator_skip: set[str] = {
 }
 propagator_xfail: set[str] = (
     {
-        "core/conditional_declare_definition",
-        "core/conditional_declare_set_multiple",
-        "core/reasoning_modes_new_bool_int",
-        "core/reasoning_modes_new_normal_atoms",
-        "core/reasoning_modes_new_nested_sets",
-        "core/reasoning_modes_new_deeply_nested_sets",
-        "core/reasoning_modes_new_strings",
+        "core/conditional/declare/definition",
+        "core/conditional/declare/set_multiple",
         "core/reasoning_modes_with_show",
         "core/reasoning_modes_sets_alternative_sources",
         "core/variable/defined",
@@ -739,26 +739,27 @@ propagator_xfail: set[str] = (
         "type/bool/with_none_binary",
         "type/bool/with_none_unary",
         "warning/bad_interface",
-        "warning/forbid_labeled",
-        "warning/forbid_labeled_match",
-        "warning/ignore_labeled",
+        "warning/forbid/labeled",
+        "warning/forbid/labeled_match",
+        "warning/ignore/labeled",
         "warning/mutually_exclusive_declarations",
         "warning/variables",
     }
     | set(core_join_tests)
     | set(core_meet_tests)
+    | set(core_reasoning_modes_tests)
 )
 
 propagator_true_skip: set[str] = propagator_skip | {
-    "core/conditional_declare",
-    "core/conditional_declare_definition",
-    "core/conditional_declare_domain",
-    "core/conditional_declare_empty_domain",
-    "core/conditional_declare_set",
+    "core/conditional/declare/basic",
+    "core/conditional/declare/definition",
+    "core/conditional/declare/domain",
+    "core/conditional/declare/empty_domain",
+    "core/conditional/declare/set",
     "core/empty_set_execution",
     "core/reasoning_modes",
     "core/reasoning_modes_with_show",
-    "core/conditional_domain",
+    "core/conditional/domain/basic",
     "core/unbound_variable_expressions",
     "core/variable/defined",
     "core/variable/typed",
@@ -789,7 +790,7 @@ propagator_true_skip: set[str] = propagator_skip | {
     "warning/variable/undeclared",
 }
 propagator_true_xfail: set[str] = propagator_xfail | {
-    "core/conditional_domain",
+    "core/conditional/domain/basic",
 }
 
 engine_test_configs: list[tuple[engine.Engine, set[str], set[str]]] = [
